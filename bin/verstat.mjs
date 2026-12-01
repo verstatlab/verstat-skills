@@ -2132,6 +2132,7 @@ function buildPage(page, result, { root, components }) {
     for (const dep of meta.deps) if (!deps.includes(dep)) deps.push(dep);
     for (const name of meta.modules) if (!modules.includes(name)) modules.push(name);
   }
+  if (!modules.includes('markdown') && result.anchors.some((a) => DOC_PATH.test(a.file))) modules.push('markdown');
   const order = Object.keys(readVendorManifest(join(root, 'vendor')));
   deps.sort((a, b) => (order.indexOf(a) < 0 ? Infinity : order.indexOf(a)) - (order.indexOf(b) < 0 ? Infinity : order.indexOf(b)));
   const libs = loadVendorLibs(join(root, 'vendor'), deps);
@@ -2158,7 +2159,7 @@ function buildPage(page, result, { root, components }) {
   const head = [fontFaces(fonts), styles.length ? `<style>\n${styles.join('\n')}\n</style>` : ''].filter(Boolean).join('\n');
 
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  const strings = JSON.stringify(pageStrings(root, page.lang || 'en', types)).replace(/</g, '\\u003c');
+  const strings = JSON.stringify(pageStrings(root, page.lang || 'en', [...types, ...modules])).replace(/</g, '\\u003c');
   const dataTag = `<script type="application/json" id="verstat-page">${json}</script>\n<script type="application/json" id="verstat-strings">${strings}</script>`;
 
   const scripts = [];

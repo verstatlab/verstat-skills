@@ -122,7 +122,8 @@ describe('UI dictionaries', () => {
   });
 
   test('every key the client and the components look up exists in en.json', () => {
-    const namespaces = [...CLIENT_STRINGS, ...readdirSync(join(ROOT, 'components'))];
+    const modules = readdirSync(join(ROOT, 'client', 'modules')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+    const namespaces = [...new Set([...CLIENT_STRINGS, ...modules, ...readdirSync(join(ROOT, 'components'))])];
     const literal = new RegExp(`(['\`])((?:${namespaces.join('|')})\\.[\\w.\${}-]*)\\1`, 'g');
     const keys = Object.keys(en);
     let seen = 0;

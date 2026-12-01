@@ -272,8 +272,8 @@ describe('doc-changes block', () => {
     assert.ok(diff.hunks.length > 0);
   });
 
-  function renderTabs(files) {
-    const { code, stderr, data } = build(docPage(files));
+  function renderTabs(files, page = docPage(files)) {
+    const { code, stderr, data } = build(page);
     assert.equal(code, 0, stderr);
     let registered = null;
     const meta = JSON.parse(readFileSync(join(ROOT, 'components', 'doc-changes', 'meta.json'), 'utf8'));
@@ -285,17 +285,73 @@ describe('doc-changes block', () => {
     const el = (tag, attrs = {}, children = []) => ({
       tag, attrs, children: [].concat(children).filter((c) => c !== null && c !== undefined), hidden: !!attrs.hidden,
       classList: { toggle() {}, add() {}, remove() {} },
-      appendChild(c) { this.children.push(c); }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
+      getBoundingClientRect: () => ({ top: 0 }), appendChild(c) { this.children.push(c); }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
       replaceChildren(...c) { this.children = c; },
     });
+    const listeners = {};
+    const highlighted = [];
+    window.scrollBy = () => {};
+    Object.assign(window.verstat, { glossary: { highlight: (n) => highlighted.push(n.children[0].attrs.class) }, el, emit: (event, detail) => (listeners[event] || []).forEach((fn) => fn(detail)) });
     const boxes = [];
     const ctx = {
       ...i18n(),
-      page: data, el, part: (n) => n, on: () => {}, onFocus: () => {}, pathLabels: pathLabels(),
+      page: data, el, part: (n) => n, on: (event, fn) => (listeners[event] ||= []).push(fn), onFocus: () => {}, pathLabels: pathLabels(),
       read: { key: (repoName, path) => `${repoName}/${path}`, box: (k) => { boxes.push(k); return el('box'); } },
     };
-    return { root: registered(data.blocks[0], ctx), boxes };
+    return { root: registered(data.blocks[0], ctx), boxes, highlighted };
   }
+
+  const find = (n, cls) => (n && n.attrs
+    ? [...((n.attrs.class || '').split(' ').includes(cls) ? [n] : []), ...n.children.flatMap((c) => find(c, cls))] : []);
+  const shown = (root) => find(root, 'vs-dc-card').map((c) => (find(c, 'vs-md-raw').length ? 'raw' : find(c, 'vs-md').length ? 'formatted' : 'nothing'));
+  const pressed = (root) => find(root, 'vs-md-view').map((b) => b.attrs['aria-pressed']);
+
+  test('one switch changes every card, cards of a tab opened later included', () => {
+    const { root, highlighted } = renderTabs([{ id: 'guide', path: 'docs/guide.md' }, { id: 'auto', path: 'skills/autopilot/SKILL.md' }]);
+    const tab = (i) => root.children[0].children[i].children[0].attrs.onclick();
+    assert.deepEqual(shown(root), ['formatted', 'formatted', 'formatted']);
+    assert.deepEqual(plain(find(root, 'vs-md-views')[0].attrs), { class: 'vs-md-views', role: 'group', 'aria-label': 'Fragment view' });
+    const [formatted, raw] = find(root, 'vs-md-view');
+    assert.deepEqual([formatted.children[0], raw.children[0]], ['formatted', 'raw diff']);
+    assert.deepEqual(highlighted, ['vs-md', 'vs-md', 'vs-md']);
+    raw.attrs.onclick();
+    assert.deepEqual(shown(root), ['raw', 'raw', 'raw']);
+    assert.deepEqual(pressed(root), ['false', 'true', 'false', 'true', 'false', 'true']);
+    assert.equal(md.isRaw(), true);
+    tab(1);
+    assert.deepEqual(shown(root), ['raw']);
+    find(root, 'vs-md-view')[0].attrs.onclick();
+    assert.deepEqual(shown(root), ['formatted']);
+    tab(0);
+    assert.deepEqual(shown(root), ['formatted', 'formatted', 'formatted']);
+    assert.deepEqual(highlighted.slice(-4), ['vs-md', 'vs-md', 'vs-md', 'vs-md']);
+    assert.equal(md.isRaw(), false);
+  });
+
+  test('a card that cannot be formatted shows raw with a notice, no switch, and leaves the page choice alone', () => {
+    const dir = tempDir('verstat-docs-raw-');
+    git(dir, 'init', '-q');
+    const long = Array.from({ length: 4100 }, (_, i) => `Line ${i + 1}.`).join('\n\n');
+    writeFiles(dir, { 'big.md': '# Big\n', 'sep.md': '# T\n\n| a |\n|---|\n| 1 |\n' });
+    const base = commit(dir, 'base');
+    writeFiles(dir, { 'big.md': `# Big\n\n${long}\n`, 'sep.md': '# T\n\n| a |\n|:---|\n| 1 |\n' });
+    const head = commit(dir, 'head');
+    const page = docPage([{ id: 'sep', path: 'sep.md' }, { id: 'big', path: 'big.md' }]);
+    page.repos = { docs: { sha: head, path: dir }, 'docs@base': { sha: base, path: dir } };
+    const { root } = renderTabs(null, page);
+    const notice = () => find(root, 'vs-dc-notice').map((n) => n.children[0]);
+    for (const [i, text] of [[0, /cannot mark this change/], [1, /too large/]]) {
+      root.children[0].children[i].children[0].attrs.onclick();
+      assert.deepEqual(shown(root), ['raw']);
+      assert.equal(find(root, 'vs-md-view').length, 0);
+      assert.equal(notice().length, 1);
+      assert.match(notice()[0], text);
+      md.setRaw(true);
+      md.setRaw(false);
+      assert.deepEqual(shown(root), ['raw']);
+    }
+    assert.equal(md.isRaw(), false);
+  });
 
   test('each document tab carries a reading box keyed like a file of a layer', () => {
     const { root, boxes } = renderTabs([{ id: 'guide', path: 'docs/guide.md' }]);
@@ -320,7 +376,7 @@ describe('doc-changes block', () => {
     assert.doesNotMatch(css, /\.vs-dc-tab:hover/);
   });
 
-  test('the markdown module stays off pages without the block', () => {
+  test('the markdown module stays off pages without the block and without a Markdown file', () => {
     const r = build({ ...docPage([]), blocks: [{ id: 'b', type: 'brief', answer: 'x' }] });
     assert.equal(r.code, 0, r.stderr);
     assert.doesNotMatch(r.html, /vs\.markdown = /);

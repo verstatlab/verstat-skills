@@ -234,7 +234,8 @@ components/<type>/
   `modules` lists shared client modules — `client/modules/<name>.js` and an optional
   `<name>.css` — that only some block types need (`flow`, the React Flow wrapper of the three
   diagram blocks). A module's script is inlined after `client/*.js` and before the renders, its
-  CSS after `client/*.css`; a page whose blocks do not ask for it carries neither. A module name
+  CSS after `client/*.css`; a page whose blocks do not ask for it carries neither, except `markdown`,
+  which a page that embeds a Markdown file (`.md`, `.markdown`) carries too. A module name
   is lower-case letters, digits and `-`; a missing module file fails the build. `group` (`foundation`, `structure`, `behavior`, `data`,
   `reliability`, `changes`) and `label` make the kicker of the block header (“04 · Behavior ·
   State machine”); `label` is the English name, and `locales/<lang>.json` may override it with a
@@ -367,8 +368,8 @@ it defaults to `en`. The build writes it into `<html lang>` and picks the UI dic
 `en.json`. The `verstat-strings` tag holds `{ lang, ui, strings, en }`: `ui` is the language of
 `strings`, and `en` (the English dictionary, present only when `ui` is not `en`) is the fallback
 for a key `strings` lacks. Only the keys the page can use are embedded: those of the client
-(`core`, `group`, `route`, `anchors`, `mermaid`, `flow`, `read`) and of the block types on the
-page. The client side is in [client.md](client.md#locales).
+(`core`, `group`, `route`, `anchors`, `mermaid`, `flow`, `read`), of the shared modules and of the
+block types on the page. The client side is in [client.md](client.md#locales).
 
 ## Vendor libraries
 

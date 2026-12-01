@@ -284,5 +284,197 @@
     return o;
   }
 
-  vs.markdown = { parse: parse, fragment: fragment, inline: inline };
+  var MARK = { '+': '+', '-': '−', ' ': '' };
+
+  function runs(text) {
+    return inline(text || '').map(function (run) {
+      var node = run.code ? vs.el('code', { class: 'vs-md-code' }, run.t) : run.t;
+      if (run.i) node = vs.el('em', {}, node);
+      if (run.b) node = vs.el('strong', {}, node);
+      if (run.href) node = vs.el('a', { href: run.href, target: '_blank', rel: 'noopener noreferrer' }, node);
+      return node;
+    });
+  }
+
+  function signMark(sign) {
+    return vs.el('span', { class: 'vs-md-mark vs-md-mark-' + (sign === '+' ? 'add' : 'del'), 'aria-hidden': 'true' }, MARK[sign]);
+  }
+
+  function signClass(sign) {
+    return sign === '+' ? ' vs-md-add' : sign === '-' ? ' vs-md-del' : '';
+  }
+
+  function render(items, opts) {
+    var o = opts || {};
+    function hitClass(start, end) {
+      return o.hit && o.hit(start, end) ? ' vs-hit' : '';
+    }
+    function row(line, sign, body, extra) {
+      return vs.el('div', { class: 'vs-md-row' + (extra || '') }, [
+        vs.el('span', { class: 'vs-md-ln' }, line === undefined ? '' : String(line)),
+        o.numbersOnly ? null : vs.el('span', { class: 'vs-md-sign' }, sign === ' ' ? '' : signMark(sign)),
+        body,
+      ]);
+    }
+    function codeRows(item) {
+      return item.rows.map(function (r) {
+        return row(r.line, r.sign, vs.el('div', { class: 'vs-md-block vs-md-pre' + signClass(r.sign), 'data-no-terms': true }, r.text || ' '), hitClass(r.line, r.line));
+      });
+    }
+    function tableRow(item) {
+      var cols = Math.max.apply(null, item.rows.map(function (r) { return r.cells.length; }));
+      var nodes = [];
+      item.rows.forEach(function (r) {
+        var hit = hitClass(r.line, r.line);
+        for (var c = 0; c < cols; c++) {
+          nodes.push(vs.el('div', {
+            class: 'vs-md-cell' + (r.head ? ' vs-md-th' : '') + signClass(r.sign) + (hit && c === 0 ? hit + ' vs-hit-first' : hit),
+          }, [c === 0 && r.sign !== ' ' ? signMark(r.sign) : null].concat(runs(r.cells[c]))));
+        }
+      });
+      var table = vs.el('div', { class: 'vs-md-table', style: 'grid-template-columns:repeat(' + cols + ', auto)' }, nodes);
+      var changed = item.rows.filter(function (r) { return r.sign !== ' '; });
+      return row(changed.length ? changed[0].line : item.start, ' ', vs.el('div', { class: 'vs-md-block vs-md-tablewrap' }, table));
+    }
+    function blockNode(item) {
+      if (item.type === 'code') return codeRows(item);
+      if (item.type === 'table') return [tableRow(item)];
+      var cls = 'vs-md-block vs-md-' + item.type + signClass(item.sign) + (item.section ? ' vs-md-section' : '');
+      var body;
+      if (item.type === 'hr') body = vs.el('div', { class: cls }, vs.el('hr'));
+      else if (item.type === 'li' || item.type === 'oli') {
+        body = vs.el('div', { class: cls, style: item.depth ? 'margin-left:' + item.depth * 18 + 'px' : null }, [
+          vs.el('span', { class: 'vs-md-bullet' }, item.type === 'li' ? '•' : item.num + '.'),
+          vs.el('span', {}, runs(item.text)),
+        ]);
+      } else if (item.type === 'quote') {
+        body = vs.el('div', { class: cls }, [vs.el('span', { class: 'vs-md-bullet' }, '›'), vs.el('span', {}, runs(item.text))]);
+      } else body = vs.el('div', { class: cls }, runs(item.text));
+      return [row(item.line, item.sign, body, hitClass(item.start, item.end))];
+    }
+    var nodes = [];
+    items.forEach(function (item) { nodes.push.apply(nodes, blockNode(item)); });
+    return vs.el('div', { class: 'vs-md' + (o.numbersOnly ? ' vs-md-whole' : '') }, nodes);
+  }
+
+  function frontMatterEnd(lines) {
+    var first = 1;
+    while (/^#(?!#)/.test(lines[first] || '')) first++;
+    if (!/^---[ \t]*$/.test(lines[0] || '') || !/^[\w."'-]+[ \t]*:/.test(lines[first] || '')) return 0;
+    for (var i = first + 1; i < lines.length; i++) {
+      if (/^(?:---|\.\.\.)[ \t]*$/.test(lines[i])) return i + 1;
+      if (first > 1 && blank(lines[i])) return 0;
+    }
+    return 0;
+  }
+
+  function whole(lines) {
+    var front = frontMatterEnd(lines);
+    var blocks = parse(lines.map(function (line, i) { return i < front ? '' : line; }));
+    if (front) {
+      blocks.unshift({
+        type: 'code', lang: 'yaml', start: 1, end: front,
+        rows: lines.slice(1, front - 1).map(function (text, i) { return { line: i + 2, text: text }; }),
+      });
+    }
+    return blocks.map(function (b) {
+      return merge(b, b.rows
+        ? { sign: ' ', rows: b.rows.map(function (r) { return merge(r, { sign: ' ' }); }) }
+        : { sign: ' ', line: b.start });
+    });
+  }
+
+  function meets(range, span) {
+    return range[0] <= span[1] && range[1] >= span[0];
+  }
+
+  // Fences, table separators and blank lines are not drawn: a span on them moves to the nearest drawn place.
+  function hits(items, spans) {
+    var drawn = [];
+    items.forEach(function (item) {
+      if (item.rows) item.rows.forEach(function (r) { drawn.push([r.line, r.line]); });
+      else drawn.push([item.start, item.end]);
+    });
+    function nearest(span) {
+      var owner = items.filter(function (item) { return item.rows && item.rows.length && meets([item.start, item.end], span); })[0];
+      var best = null;
+      if (owner) {
+        owner.rows.forEach(function (r) {
+          var away = r.line < span[0] ? span[0] - r.line : r.line - span[1];
+          if (!best || away < best.away) best = { away: away, at: [r.line, r.line] };
+        });
+        return best.at;
+      }
+      drawn.forEach(function (range) { if (range[1] < span[0]) best = range; });
+      return best || drawn[0];
+    }
+    var placed = spans.map(function (span) {
+      return drawn.some(function (range) { return meets(range, span); }) ? span : nearest(span);
+    }).filter(Boolean);
+    return function (start, end) {
+      return placed.some(function (span) { return meets([start, end], span); });
+    };
+  }
+
+  var raw = false;
+
+  function setRaw(on) {
+    if (raw === !!on) return;
+    raw = !!on;
+    vs.emit('markdown:view', { raw: raw });
+  }
+
+  function switcher(labels) {
+    function button(text, asRaw) {
+      var node = vs.el('button', {
+        type: 'button',
+        class: 'vs-md-view',
+        onclick: function () {
+          var top = node.getBoundingClientRect().top;
+          setRaw(asRaw);
+          window.scrollBy(0, node.getBoundingClientRect().top - top);
+        },
+      }, text);
+      return node;
+    }
+    var formattedButton = button(labels.formatted, false);
+    var rawButton = button(labels.raw, true);
+    function paint() {
+      formattedButton.setAttribute('aria-pressed', raw ? 'false' : 'true');
+      rawButton.setAttribute('aria-pressed', raw ? 'true' : 'false');
+    }
+    paint();
+    return {
+      node: vs.el('div', { class: 'vs-md-views', role: 'group', 'aria-label': labels.label }, [formattedButton, rawButton]),
+      paint: paint,
+    };
+  }
+
+  function fileView(path, file, spans) {
+    if (!/\.(?:md|markdown)$/i.test(path) || !file || !file.lines) return null;
+    var control = switcher({ label: vs.t('markdown.view'), formatted: vs.t('markdown.formatted'), raw: vs.t('markdown.raw') });
+    return {
+      node: control.node,
+      paint: function () {
+        control.paint();
+        if (raw) return null;
+        var items = whole(file.lines);
+        return render(items, { numbersOnly: true, hit: hits(items, spans) });
+      },
+    };
+  }
+
+  vs.markdown = {
+    parse: parse,
+    fragment: fragment,
+    inline: inline,
+    render: render,
+    mark: signMark,
+    signClass: signClass,
+    whole: whole,
+    isRaw: function () { return raw; },
+    setRaw: setRaw,
+    switcher: switcher,
+    fileView: fileView,
+  };
 })();

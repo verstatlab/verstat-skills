@@ -22,7 +22,7 @@ is fixed by `docs/design.md` §9.
 | `modules/read.js`, `modules/read.css` | the reading progress (`verstat.read`); inlined only with a block that lists `read` in `modules` |
 | `modules/paths.js` | `verstat.pathLabels`: tab labels for a list of file paths; inlined with `changes` and `doc-changes` |
 | `modules/commit-graph.js` | `verstat.commitGraph`: the lanes of the commits graph; inlined with `commits` |
-| `modules/markdown.js`, `modules/markdown.css` | `verstat.markdown`: Markdown blocks, hunk fragments and inline runs, and the `doc-changes` look; inlined with `doc-changes` |
+| `modules/markdown.js`, `modules/markdown.css` | `verstat.markdown`: Markdown blocks, hunk fragments and inline runs, their drawing, the page-wide formatted / raw choice and its switch, and the `doc-changes` look; inlined with `doc-changes` and on a page that embeds a Markdown file |
 | `i18n.js` | `verstat.t`, `verstat.plural`, `verstat.label`: the UI strings of the page's language (see **Locales**) |
 | `mermaid.js` | “copy as Mermaid” and escaping helpers |
 
@@ -200,10 +200,11 @@ table keeps its columns and scrolls inside the block; the page itself does not s
 Every string the client and the renders show comes from `locales/<lang>.json`, never from the code.
 `locales/en.json` is the reference and holds every key; another language is one more file with the
 same keys (a test checks that). Keys are namespaced: `core.*`, `group.*`, `route.*`, `anchors.*`,
-`mermaid.*`, `flow.*`, `read.*` for the client, `<type>.*` for a block type, `<type>.label` for its
-name. A value is a string with `{name}` placeholders, or, for a count, an object of plural forms by
-the categories of `Intl.PluralRules` for that language — `{ one, other }` in English,
-`{ one, few, many, other }` in Ukrainian — each with `{n}` where the number goes.
+`mermaid.*`, `flow.*`, `read.*` for the client, `<module>.*` for a shared module (`markdown.*`),
+`<type>.*` for a block type, `<type>.label` for its name. A value is a string with `{name}`
+placeholders, or, for a count, an object of plural forms by the categories of `Intl.PluralRules` for
+that language — `{ one, other }` in English, `{ one, few, many, other }` in Ukrainian — each with
+`{n}` where the number goes.
 
 `verstat.t(key, vars, fallback)` (`ctx.t` in a render) looks the key up in the page's dictionary,
 then in English, then uses `fallback`, then the key itself; with a plural value it picks the form
@@ -230,6 +231,7 @@ into a PR or README”. `verstat.mermaid.id(s)` turns any string into a safe nod
 | `route` | the route state: `{ mode, steps, active, minutes, labels }`, on start and on every change |
 | `focus` | `{ block, part }` when a route step focuses a part; `{ block, part: null }` when a step without `focus` clears it |
 | `theme` | `{ theme }` when the theme changes (a block that draws with computed colours redraws) |
+| `markdown:view` | `{ raw }` when the reader switches Markdown between formatted and raw |
 
 A listener added through `ctx.on` lasts for one render: when the block is rendered again (a diff
 mode switch) its listeners are removed before the render subscribes anew. Blocks may emit their
@@ -385,21 +387,32 @@ the new version (“was A–B” for a removal only), the kind badge (READ / SKI
 the title and summary · file name, the commit, `+N −N` and a toggle; only “read” cards start open.
 A hunk without a fragment is “skim”, titled by its section heading.
 
-The body is formatted Markdown, made by `verstat.markdown` (`client/modules/markdown.js`, on pages
-with the block), no library: `parse(lines)` splits a version into blocks with their lines — `h1`–`h4`
-(`#####`… shows as `h4`, setext headings too), `p`, `li` / `oli` with nesting depth, `quote`, `code`
-(fenced, a row per line), `table` (a row per line, header first), `hr`;
-`fragment(old, new, hunkLines)` gives what a hunk shows: each block a hunk line falls in, whole —
-from the old version for a removed line, from the new one otherwise — signed `-` (removed), `+` (has
-an added line) or ` ` (context), removed before added within a change, with tables and code blocks
-signed per row (a table keeps its header row) and the section heading above the hunk as context;
-`inline(text)` gives runs for `**bold**`, `*italic*`, `` `code` ``, links (an `http(s)` link opens in
-a new tab, others are text). Added parts have a `+` marker and the add tint, removed parts a `−`
-marker, the del tint and strike-through; there are no left bars. Code wraps instead of scrolling.
+The body is formatted Markdown, made by `verstat.markdown` (`client/modules/markdown.js`), no
+library: `parse(lines)` splits a version into blocks with their lines — `h1`–`h4` (`#####`… shows as
+`h4`, setext headings too), `p`, `li` / `oli` with nesting depth, `quote`, `code` (fenced, a row per
+line), `table` (a row per line, header first), `hr`; `fragment(old, new, hunkLines)` gives what a
+hunk shows: each block a hunk line falls in, whole — from the old version for a removed line, from
+the new one otherwise — signed `-` (removed), `+` (has an added line) or ` ` (context), removed
+before added within a change, with tables and code blocks signed per row (a table keeps its header
+row) and the section heading above the hunk as context; `inline(text)` gives runs for `**bold**`,
+`*italic*`, `` `code` ``, links (an `http(s)` link opens in a new tab, others are text). Added parts
+have a `+` marker and the add tint, removed parts a `−` marker, the del tint and strike-through;
+there are no left bars. Code wraps instead of scrolling.
 
 Each card has “formatted / raw diff”: raw shows the hunk's lines as git printed them, with old
-and new line numbers, scrolling sideways inside the card. A file too large to embed shows raw only;
-a card whose change the formatted view cannot mark (a fence marker or a table separator row) opens in raw.
+and new line numbers, scrolling sideways inside the card. A file too large to embed, and a change
+the formatted view cannot mark (a fence marker or a table separator row), show raw with a notice
+and no switch.
+
+**One choice per page.** The choice belongs to the page, not to a card: `verstat.markdown.isRaw()` /
+`setRaw(on)`, starting formatted and lasting until reload. `switcher({ label, formatted, raw })`
+returns `{ node, paint }`, a group of two pressed-state buttons, which stay in place on the screen
+when pressed; `setRaw` emits `markdown:view` and each card and the open code drawer repaint.
+`render(items, { hit, numbersOnly })` draws what `fragment` or `whole` returns; `whole(lines)` is a
+whole file, with its YAML front matter as a code block; `fileView(path, file, spans)` gives the code
+drawer its switch and `paint()`, which updates the switch and returns the formatted body, `null` on
+raw.
+
 A route step focusing a file opens its tab; one focusing a fragment opens its tab and card.
 
 ## Code drawer
@@ -412,6 +425,12 @@ the clipboard; on `file://` it falls back to `document.execCommand('copy')`. An 
 scrolls the drawer to its first line (120px from the top) and highlights every anchored line; an
 anchor on a file opens at the top with nothing highlighted. Esc, ✕ or the backdrop closes it and
 returns focus to the chip.
+
+An embedded Markdown file (`.md`, `.markdown`) is shown formatted or raw (its source lines), by the
+page's choice, with the switch before the copy button; each switch scrolls to the anchor again. In
+the formatted view an anchor marks the blocks it meets, code and table rows one by one; a line that
+is not drawn (a fence, a table separator, a blank line) marks the nearest place. Other files, and a
+file that is not embedded, have no switch.
 
 **Block click.** A row or card that holds exactly one anchor chip and is at most 260px tall opens
 that chip when clicked anywhere: going up from the clicked node towards its block `section` (never
