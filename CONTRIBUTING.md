@@ -38,3 +38,23 @@ npm test
 - After a change to `src/`, run `npm run build` and commit the rebuilt `bin/verstat.mjs`.
 - After a change to `src/`, `client/`, `components/`, `locales/` or `vendor/`, run
   `npm run examples` and commit the rebuilt pages: the Pages site publishes them as committed.
+
+## Pull request pages
+
+An `explain-pr` page of a pull request can be published at
+`https://verstatlab.github.io/verstat-skills/pr/<number>/` and linked from its description. Pages
+live on the branch `pr-pages`, never on `main`: it shares no history with `main` and holds only
+`pr/<number>/index.html`, one self-contained file per pull request. Any other file there is not
+published. A page and the code it embeds are public.
+
+1. Push the page to `pr-pages`.
+2. Run the Pages workflow on `main`: `gh workflow run pages.yml --ref main`. A push to `pr-pages`
+   alone publishes nothing.
+
+Every run publishes the examples and all pull request pages together. To check the result without
+deploying, stage the site into a new directory from any ref that holds the pages:
+
+```bash
+git fetch origin pr-pages
+node scripts/stage-site.mjs _site FETCH_HEAD
+```

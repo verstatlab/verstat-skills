@@ -97,7 +97,8 @@ docs/                             design and reference
 examples/                         the example pages and their index, published to GitHub Pages
 examples/src/<name>/              what each example is built from: page.json, patches/ (showcase)
 scripts/examples.mjs              rebuilds the examples (npm run examples)
-.github/workflows/pages.yml       publishes examples/*.html to GitHub Pages on push to main
+scripts/stage-site.mjs            stages the Pages site: the examples and the pull request pages
+.github/workflows/pages.yml       publishes the staged site to GitHub Pages
 .github/workflows/ci.yml          runs npm test and plugin validation on pull requests and main
 CONTRIBUTING.md                   how to contribute: issues, pull requests, CI
 ```
