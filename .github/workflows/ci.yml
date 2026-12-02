@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,11 +41,29 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code@stable
       - run: claude plugin validate .
 
+  changeset:
+    name: changeset
+    if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: a changeset is added (npm run changeset, or npm run changeset -- --empty)
+        run: npx changeset status --since=origin/dev
+
   ci:
     name: ci
-    needs: [test, plugin-validate]
+    needs: [test, plugin-validate, changeset]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - if: needs.test.result != 'success' || needs.plugin-validate.result != 'success'
+        run: exit 1
+      - if: needs.changeset.result != 'success' && needs.changeset.result != 'skipped'
         run: exit 1
