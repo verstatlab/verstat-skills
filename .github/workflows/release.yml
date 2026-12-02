@@ -51,6 +51,8 @@ jobs:
       - run: npm ci
       - name: version
         id: version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if ! find .changeset -maxdepth 1 -name '*.md' ! -name README.md | grep -q .; then
             echo "::error::No changesets on dev: nothing to release."

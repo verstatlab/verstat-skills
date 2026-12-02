@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "baseBranch": "dev",
-  "changelog": "@changesets/cli/changelog",
+  "changelog": ["@changesets/changelog-github", { "repo": "verstatlab/verstat-skills", "disableThanks": true }],
   "commit": false,
   "access": "restricted",
   "format": false,

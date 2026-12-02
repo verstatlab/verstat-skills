@@ -14,6 +14,9 @@ A changeset, `.changeset/<a-few-words>.md`:
 Tables keep their side padding in tinted rows (#3).
 ```
 
+Write only that line. The release puts links to the pull request and the commit in front of it in
+`CHANGELOG.md`, and links the issue number.
+
 A pull request that ships nothing to plugin users (CI, docs, tests) adds an empty one
 (`npm run changeset -- --empty`):
 
