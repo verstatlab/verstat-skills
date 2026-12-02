@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { cpSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { remoteWithoutCredentials } from '../src/page-schema.mjs';
 import { FIXTURE_COMPONENTS, run, tempDir } from './helpers.mjs';
 
 describe('schema', () => {
@@ -71,5 +72,20 @@ describe('schema', () => {
     const out = run(['validate', 'a.json', '-o', 'x.html']);
     assert.equal(out.code, 2);
     assert.match(out.stderr, /-o\/--out only applies to build/);
+  });
+});
+
+describe('remote', () => {
+  test('remoteWithoutCredentials', () => {
+    assert.equal(remoteWithoutCredentials('https://user:secret@host/r.git'), 'https://host/r.git');
+    assert.equal(remoteWithoutCredentials('https://tok@github.com/o/r.git'), 'https://github.com/o/r.git');
+    assert.equal(remoteWithoutCredentials('git+ssh://git:pw@host/r.git'), 'git+ssh://git@host/r.git');
+    assert.equal(remoteWithoutCredentials('https://tok@github.com:org/r.git'), 'https://github.com:org/r.git');
+    assert.equal(remoteWithoutCredentials('https://user:secret@host:abc/r.git'), 'https://host:abc/r.git');
+    assert.equal(remoteWithoutCredentials('ssh://git:pw@host:abc/r.git'), 'ssh://git@host:abc/r.git');
+    assert.equal(remoteWithoutCredentials('ssh://git@host:abc/r.git'), null);
+    for (const clean of ['https://github.com/o/r.git', 'ssh://git@github.com/o/r.git', 'git@github.com:org/r.git', '/srv/r.git', '../r', 'not a url', undefined]) {
+      assert.equal(remoteWithoutCredentials(clean), null, String(clean));
+    }
   });
 });

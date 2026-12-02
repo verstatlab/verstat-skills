@@ -310,6 +310,14 @@ relative to the page file), then the page file's own folder. `--repo` is the rec
 checkout is a fact of the machine that validates, not of the page. `path` stays accepted for
 validation, but it is machine-local, so the engine removes it from the built page.
 
+**Remote.** `remote` is the repo's clone URL and is embedded in the built page, so it must not carry
+a user name or password. A URL-shaped remote (`<scheme>://…`) is rejected when it has a password, or
+a user name under any scheme other than `ssh://`, `git+ssh://` or `ssh+git://`:
+`https://<token>@github.com/…` and `https://user:secret@host/…` are rejected, `ssh://git@host/…`
+passes. The error suggests the remote without them and never repeats them. An scp-style remote (`git@github.com:org/repo.git`)
+or a local path is not a URL and is left alone. `buildPage` also removes the user info itself, for
+any caller that builds without validating.
+
 **Dirty tree.** A bare repo has no working tree and is not checked; a bare clone is a fine
 checkout for the engine. A repo whose working tree has uncommitted changes to tracked files is rejected,
 once per repo: its files may no longer be what the agent read at `sha`. Untracked files do not
@@ -347,7 +355,7 @@ needs git 2.45. They reduce what a checkout can do; they do not make an untruste
 | `<!--verstat:scripts-->` | the vendor libraries the page needs, then `client/*.js` in alphabetical order, then each page type's `render.js` |
 | `<!--verstat:licenses-->` | `<script type="text/plain" id="verstat-licenses">` with the licence of each included library and of the fonts; the fonts are on every page, so this block always is too |
 
-In the embedded data each repo keeps `sha` and `remote` but loses `path`, and every anchor with lines gains `line` and `endLine` (its first span), and
+In the embedded data each repo keeps `sha` and `remote` (with any user name and password removed) but loses `path`, and every anchor with lines gains `line` and `endLine` (its first span), and
 `spans: [[from, to], …]` when it has more than one; a file anchor gains nothing.
 `code["<repo>:<path>"]` (repo names may not contain `:`) holds `{ sha, lines }`: the **whole file**,
 once per file any anchor points into, so a page grows by the size of the files it anchors; each `changes` file and fragment gains `diff` (see **Changes**).

@@ -4,6 +4,7 @@ import { componentMeta, componentRender } from './components.mjs';
 import { loadVendorFonts, loadVendorLibs, readVendorManifest } from './vendor.mjs';
 import { valueAt } from './validate.mjs';
 import { DOC_PATH } from './doc-changes.mjs';
+import { remoteWithoutCredentials } from './page-schema.mjs';
 
 export function engineVersion(root) {
   try {
@@ -113,7 +114,11 @@ export function pageStrings(root, lang = 'en', types = null) {
 
 export function buildPage(page, result, { root, components }) {
   const data = JSON.parse(JSON.stringify(page));
-  for (const repo of Object.values(data.repos)) delete repo.path;
+  for (const repo of Object.values(data.repos)) {
+    delete repo.path;
+    const clean = remoteWithoutCredentials(repo.remote);
+    if (clean !== null) repo.remote = clean;
+  }
 
   const embedded = new Map();
   for (const a of result.anchors) {
