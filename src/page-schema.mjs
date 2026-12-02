@@ -1,6 +1,37 @@
 export const PAGE_SCHEMA_ID = 'verstat:page';
 export const SHA_PATTERN = '^(?:[0-9a-f]{7,40}|[0-9a-f]{64})$';
 
+const SSH_SCHEMES = new Set(['ssh:', 'git+ssh:', 'ssh+git:']);
+
+// null when `remote` carries no credentials, otherwise the remote without them
+export function remoteWithoutCredentials(remote) {
+  if (typeof remote !== 'string' || !/^[a-z][a-z0-9+.-]*:\/\//i.test(remote)) return null;
+  let url;
+  try {
+    url = new URL(remote);
+  } catch {
+    return unparsedWithoutCredentials(remote);
+  }
+  const ssh = SSH_SCHEMES.has(url.protocol);
+  if (!url.password && !(url.username && !ssh)) return null;
+  if (!ssh) url.username = '';
+  url.password = '';
+  return url.href;
+}
+
+// for a remote `new URL` rejects (e.g. `https://tok@host:org/r.git`): the same rule, read by hand
+function unparsedWithoutCredentials(remote) {
+  const [, scheme, authority, rest] = remote.match(/^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*)(.*)$/is);
+  const at = authority.lastIndexOf('@');
+  if (at < 0) return null;
+  const userinfo = authority.slice(0, at);
+  const colon = userinfo.indexOf(':');
+  const ssh = SSH_SCHEMES.has(scheme.slice(0, -2).toLowerCase());
+  if (ssh && colon < 0) return null;
+  const kept = ssh ? `${userinfo.slice(0, colon)}@` : '';
+  return `${scheme}${kept}${authority.slice(at + 1)}${rest}`;
+}
+
 export const pageSchema = {
   $id: PAGE_SCHEMA_ID,
   title: 'verstat page',
@@ -40,7 +71,11 @@ export const pageSchema = {
       required: ['sha'],
       additionalProperties: false,
       properties: {
-        remote: { type: 'string' },
+        remote: {
+          type: 'string',
+          description:
+            'The repo\'s clone URL, from `git remote get-url origin`, written without a user name or password: a URL with a password, or with a user name under any scheme other than `ssh://`, `git+ssh://` or `ssh+git://`, is rejected.',
+        },
         sha: { type: 'string', pattern: SHA_PATTERN, description: 'The commit every anchor into this repo is read at.' },
         path: {
           type: 'string',
