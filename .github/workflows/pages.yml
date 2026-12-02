@@ -6,6 +6,7 @@ on:
     paths:
       - 'examples/**'
       - '.github/workflows/pages.yml'
+      - 'scripts/stage-site.mjs'
   workflow_dispatch:
 
 permissions:
@@ -25,10 +26,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Stage the example pages
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Fetch the pull request pages
         run: |
-          mkdir _site
-          cp examples/*.html _site/
+          status=0
+          git ls-remote --exit-code origin refs/heads/pr-pages || status=$?
+          # 2: there is no such branch. Any other failure must not deploy a site without the pages.
+          if [ "$status" -eq 0 ]; then
+            git fetch --no-tags --depth=1 origin +refs/heads/pr-pages:refs/remotes/origin/pr-pages
+          elif [ "$status" -ne 2 ]; then
+            exit "$status"
+          fi
+      - name: Stage the site
+        run: node scripts/stage-site.mjs _site origin/pr-pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
