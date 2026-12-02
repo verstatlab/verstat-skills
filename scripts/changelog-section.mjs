@@ -15,7 +15,8 @@ export function changelogSection(text, version) {
 }
 
 export function closingLines(section) {
-  const numbers = [...new Set([...section.matchAll(/(?<![\w&/])#([1-9][0-9]*)\b/g)].map((m) => Number(m[1])))];
+  const text = section.replace(/\[#[1-9][0-9]*\]\([^)\s]*\/pull\/[1-9][0-9]*\)/g, '');
+  const numbers = [...new Set([...text.matchAll(/(?<![\w&/])#([1-9][0-9]*)\b/g)].map((m) => Number(m[1])))];
   return numbers.sort((a, b) => a - b).map((n) => `Closes #${n}`).join('\n');
 }
 

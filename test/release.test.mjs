@@ -89,6 +89,16 @@ describe('scripts/changelog-section.mjs', () => {
     assert.equal(closingLines('- abc: Fix (#12).\n- def: New (#5), see #12 and a#3 or x/#4.\n'), 'Closes #5\nCloses #12');
     assert.equal(closingLines('- abc: No issue.\n'), '');
   });
+
+  test('does not close the pull request an entry links to', () => {
+    const repo = 'https://github.com/verstatlab/verstat-skills';
+    const section = [
+      `- [#17](${repo}/pull/17) [\`abc1234\`](${repo}/commit/abc1234) - Fix ([#16](${repo}/issues/16)).`,
+      `- [#18](${repo}/pull/18) [\`def5678\`](${repo}/commit/def5678) - New ([#5](${repo}/issues/5)), see #16.`,
+      `- [#19](${repo}/pull/19) [\`0123abc\`](${repo}/commit/0123abc) - No issue.`,
+    ].join('\n');
+    assert.equal(closingLines(section), 'Closes #5\nCloses #16');
+  });
 });
 
 describe('.github/workflows', () => {
@@ -106,6 +116,7 @@ describe('.github/workflows', () => {
     assert.match(release, /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/dev'/);
     assert.match(release, /if: github\.event_name == 'workflow_dispatch' && github\.ref != 'refs\/heads\/dev'\n[\s\S]*?exit 1/);
     assert.match(release, /npm run version-packages/);
+    assert.match(release, /- name: version\n {8}id: version\n {8}env:\n {10}GITHUB_TOKEN: \$\{\{ github\.token \}\}\n/);
     assert.match(release, /--base main --head dev --title "Release \$VERSION"/);
     assert.match(release, /changelog-section\.mjs --closes "\$VERSION"/);
     assert.match(release, /is still open: merge or close it/);
@@ -122,5 +133,10 @@ describe('.changeset/config.json', () => {
     const config = read(ROOT, '.changeset/config.json');
     assert.equal(config.baseBranch, 'dev');
     assert.deepEqual(config.privatePackages, { version: true, tag: true });
+  });
+
+  test('links each changelog entry to its pull request and commit, with no thanks line', () => {
+    const config = read(ROOT, '.changeset/config.json');
+    assert.deepEqual(config.changelog, ['@changesets/changelog-github', { repo: 'verstatlab/verstat-skills', disableThanks: true }]);
   });
 });
