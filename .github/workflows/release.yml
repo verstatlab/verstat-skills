@@ -1,0 +1,141 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  wrong-ref:
+    name: wrong branch
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Run the Release workflow on dev: gh workflow run release.yml --ref dev"
+          exit 1
+
+  prepare:
+    name: release pull request
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: no release pull request is open
+        run: |
+          number=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            echo "::error::Release pull request #$number is still open: merge or close it before preparing the next release."
+            exit 1
+          fi
+      - run: npm ci
+      - name: version
+        id: version
+        run: |
+          if ! find .changeset -maxdepth 1 -name '*.md' ! -name README.md | grep -q .; then
+            echo "::error::No changesets on dev: nothing to release."
+            exit 1
+          fi
+          before=$(node -p "require('./package.json').version")
+          npm run version-packages
+          version=$(node -p "require('./package.json').version")
+          if [ "$version" = "$before" ]; then
+            echo "::error::Only empty changesets on dev: the version stays $version, nothing to release."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: commit to dev
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Release $VERSION"
+          git push origin HEAD:dev
+      - name: pull request into main
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/changelog-section.mjs --closes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if ! gh pr create --base main --head dev --title "Release $VERSION" --body-file "$RUNNER_TEMP/notes.md"; then
+            echo "::error::Could not open the pull request: allow GitHub Actions to create pull requests (Settings > Actions > General), or open dev -> main titled \"Release $VERSION\" by hand."
+            exit 1
+          fi
+      - name: run CI on the release commit
+        run: gh workflow run ci.yml --ref dev
+
+  publish:
+    name: tag and GitHub Release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: tag
+        id: tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is released already: this push is not a release."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! node scripts/changelog-section.mjs "$version" > /dev/null; then
+            echo "CHANGELOG.md has no section for $version: this push is not a release."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            npx changeset git-tag
+            git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null
+            git push origin "refs/tags/v$version"
+          fi
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: GitHub Release
+        if: steps.tag.outputs.released == 'true'
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          node scripts/changelog-section.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: bring dev level with main
+        if: steps.tag.outputs.released == 'true'
+        run: |
+          git fetch origin dev
+          git checkout -B dev origin/dev
+          git merge --ff-only "$GITHUB_SHA" || git merge --no-edit "$GITHUB_SHA"
+          git push origin dev

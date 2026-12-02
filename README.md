@@ -56,7 +56,32 @@ claude plugin install verstat-skills@verstat
 ```
 
 Then ask the question, or call a skill directly: `/verstat-skills:explain`,
-`/verstat-skills:explain-pr`. Installed copies update when the plugin's `version` changes.
+`/verstat-skills:explain-pr`.
+
+## Updating
+
+Each release bumps the plugin's `version`, and Claude Code updates an installed copy only when that
+version changes; `CHANGELOG.md` lists what each release brings. Auto-update is off by
+default for third-party marketplaces such as `verstat`. Turn it on in a session: `/plugin` →
+**Marketplaces** → `verstat` → turn on auto-update. Or update by hand:
+
+```bash
+claude plugin marketplace update verstat
+claude plugin update verstat-skills@verstat    # then restart Claude Code
+```
+
+The marketplace's default branch, `main`, holds releases only. Unreleased work collects on `dev`
+(it may break). Installing from it gives you `dev` as it is at install time; the version there moves
+only with releases, so after that the copy updates when a release does, not with each commit:
+
+```bash
+claude plugin marketplace remove verstat
+claude plugin marketplace add verstatlab/verstat-skills#dev
+claude plugin install verstat-skills@verstat
+```
+
+To run the latest `dev` commits, load a checkout instead: `claude --plugin-dir <checkout>` (see
+[Local development](#local-development)).
 
 ## The page contains your code
 
@@ -98,9 +123,13 @@ examples/                         the example pages and their index, published t
 examples/src/<name>/              what each example is built from: page.json, patches/ (showcase)
 scripts/examples.mjs              rebuilds the examples (npm run examples)
 scripts/stage-site.mjs            stages the Pages site: the examples and the pull request pages
+scripts/sync-plugin-version.mjs   copies the package version into plugin.json and marketplace.json
+scripts/changelog-section.mjs     prints one release's section of CHANGELOG.md
+.changeset/                       one changeset per pull request, consumed by the release
 .github/workflows/pages.yml       publishes the staged site to GitHub Pages
-.github/workflows/ci.yml          runs npm test and plugin validation on pull requests and main
-CONTRIBUTING.md                   how to contribute: issues, pull requests, CI
+.github/workflows/ci.yml          runs npm test, plugin validation and the changeset check
+.github/workflows/release.yml     prepares a release from dev; tags and publishes it from main
+CONTRIBUTING.md                   how to contribute: issues, pull requests, changesets, releases
 ```
 
 ## Design decisions
@@ -117,7 +146,7 @@ CONTRIBUTING.md                   how to contribute: issues, pull requests, CI
 - [docs/design.md](docs/design.md) — what the skills do and why: blocks, page model, validation.
 - [docs/engine.md](docs/engine.md) — the engine: commands, anchors, diff facts, build output.
 - [docs/client.md](docs/client.md) — the page client and what a block's render can use.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute: issues, pull requests, CI.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute: issues, pull requests, changesets, releases.
 
 ## License
 
