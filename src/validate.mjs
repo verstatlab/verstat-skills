@@ -1,6 +1,6 @@
 import { isAbsolute, resolve } from 'node:path';
 import { formatPath, hasOwn, validateSchema } from './jsonschema.mjs';
-import { PAGE_SCHEMA_ID, SHA_PATTERN, pageSchema } from './page-schema.mjs';
+import { PAGE_SCHEMA_ID, SHA_PATTERN, pageSchema, cleanRemote } from './page-schema.mjs';
 import { componentSchema, unknownTypeMessage } from './components.mjs';
 import { commitStatus, dirtyFiles, isBareRepo, isGitRepo, readFileAt } from './git.mjs';
 import { changesDiffs } from './changes.mjs';
@@ -200,6 +200,14 @@ export function validatePage(page, options) {
     if (name.includes(':')) {
       err(['repos', name], `repo name "${name}" must not contain ":"`);
       continue;
+    }
+    const clean = isObject(repo) ? cleanRemote(repo.remote) : null;
+    if (clean !== null) {
+      const what = [
+        clean.credentials && 'credentials (a user name or password)',
+        clean.query && 'a query string or fragment, which a clone URL does not need and which can hold a token',
+      ].filter(Boolean).join(' and ');
+      err(['repos', name, 'remote'], `"remote" carries ${what}; write it without them, e.g. "${clean.remote}"`);
     }
     if (!isObject(repo) || typeof repo.sha !== 'string' || !new RegExp(SHA_PATTERN).test(repo.sha)) continue;
     const dir = hasOwn(repoDirs, name)

@@ -70,7 +70,6 @@
       "id": "brief",
       "type": "brief",
       "title": "Free delivery above an order-total threshold",
-      "subtitle": "A fictional shop service, written to show every block verstat can draw.",
       "answer": "deliveryCost now returns 0 for orders whose subtotal reaches freeDeliveryFrom, and customers below it get a mail saying how much more makes delivery free. The delivery calculation was first moved, unchanged, from orders.js to its own delivery.js.",
       "pr": {
         "title": "Free delivery above an order-total threshold",
@@ -81,6 +80,7 @@
         "files": 7,
         "commits": 2
       },
+      "note": "A fictional shop service, written to show every block verstat can draw.",
       "numbers": [
         {
           "id": "n-real",

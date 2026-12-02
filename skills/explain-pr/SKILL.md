@@ -108,7 +108,8 @@ after · 05 rules · 06 documentation · 07–09 three layers · 10 test coverag
 noise · 13 open questions · 14 what to look at; `risks`, when present, just before the last):
 
 1. `brief` — the change in 1–2 sentences, with `pr` (`title`, `head`, `base`, `additions`,
-   `deletions`, `files`, `commits`) and `numbers` (e.g. real changed lines vs moved vs noise).
+   `deletions`, `files`, `commits`) and `numbers` (e.g. real changed lines vs moved vs noise). No
+   `subtitle`: the stats line under the h1 carries the PR's head, base and size.
 2. `claimed-vs-done` — each promise of the PR description (and of commit messages, when the
    description is thin) with the anchor where it is done, or marked not found.
 3. `commits`. (Domain terms the change introduces or relies on go into the page's `glossary`.)
@@ -174,7 +175,7 @@ verstat schema <type>
 - `schema: "verstat.page/1"`, `skill: "explain-pr"`, `question`: e.g. “What does PR #<n> change
   and how to review it?”; `lang` only when the user asked for a language other than English.
 - `repos`: `"<repo>": { "sha": <head> }` and `"<repo>@base": { "sha": <base> }`, each with
-  `remote` (`git remote get-url origin`, without credentials) when there is one — no `path`: the
+  `remote` (`git remote get-url origin`, without credentials or a query string) when there is one — no `path`: the
   checkouts go to `verstat` with `--repo`.
 - **Anchors** `{ repo, path, find, nth? }`: `find` copied verbatim from the file at that side's
   sha, a distinctive piece of one line; `nth` (from 1) when it occurs more than once. What the

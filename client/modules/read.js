@@ -117,13 +117,8 @@
     if (!keys.length) return;
     var root = document.getElementById('verstat-root');
     if (!root) return;
-    var stats = root.querySelector('.vs-brief-stats');
-    if (stats) {
-      stats.appendChild(widget());
-      return;
-    }
-    var title = root.querySelector('h1');
-    if (title) title.insertAdjacentElement('afterend', vs.el('div', { class: 'vs-read-line' }, widget()));
+    var anchor = root.querySelector('.vs-brief-stats') || root.querySelector('h1');
+    if (anchor) anchor.insertAdjacentElement('afterend', vs.el('div', { class: 'vs-read-line' }, widget()));
   }
 
   vs.read = { key: key, register: register, has: has, toggle: toggle, reset: reset, count: count, total: function () { return keys.length; }, box: box, widget: widget };

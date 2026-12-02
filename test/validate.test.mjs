@@ -40,6 +40,42 @@ describe('validate', () => {
     assert.deepEqual(JSON.parse(r.stdout), { ok: true, errors: [], inferred: [] });
   });
 
+  test('rejects a remote that carries credentials, without repeating them', () => {
+    const cases = [
+      ['https://user:secret@github.com/org/r.git', 'https://github.com/org/r.git', ['secret', 'user:']],
+      ['https://ghp_tok123@github.com/org/r.git', 'https://github.com/org/r.git', ['ghp_tok123']],
+      ['http://u@host/r.git', 'http://host/r.git', ['u@']],
+      ['https://user:p?ss@github.com/org/r.git', 'https://github.com/org/r.git', ['p?ss', 'user:']],
+      ['ssh://git:pw@host/r.git', 'ssh://git@host/r.git', [':pw']],
+    ];
+    for (const [remote, clean, hidden] of cases) {
+      const r = validate(edited((p) => { p.repos.target.remote = remote; }));
+      assertRejected(r, '$.repos.target.remote', new RegExp(`carries credentials.*"${clean.replace(/[.]/g, '\\.')}"`));
+      for (const h of hidden) assert.ok(!(r.stdout + r.stderr).includes(h), `${remote}: output repeats ${h}`);
+    }
+  });
+
+  test('rejects a remote with a query string or fragment, without repeating it', () => {
+    const cases = [
+      ['https://host/r.git?access_token=secret', /carries a query string or fragment/],
+      ['https://host/r.git?private_token=secret&x=1', /carries a query string or fragment/],
+      ['https://host/r.git#secret', /carries a query string or fragment/],
+      ['https://user:secret@host/r.git?token=secret#secret', /carries credentials \(a user name or password\) and a query string or fragment/],
+    ];
+    for (const [remote, lead] of cases) {
+      const r = validate(edited((p) => { p.repos.target.remote = remote; }));
+      assertRejected(r, '$.repos.target.remote', new RegExp(`${lead.source}.*"https://host/r\\.git"`));
+      assert.ok(!(r.stdout + r.stderr).includes('secret'), `${remote}: output repeats the secret`);
+    }
+  });
+
+  test('accepts remotes without credentials', () => {
+    for (const remote of ['https://github.com/org/r.git', 'git@github.com:org/r.git', 'ssh://git@github.com/org/r.git', '/srv/git/r.git']) {
+      const r = validate(edited((p) => { p.repos.target.remote = remote; }));
+      assert.equal(r.code, 0, `${remote}: ${r.stderr}`);
+    }
+  });
+
   test('rejects a file missing at the sha', () => {
     const r = validate(edited((p) => { p.blocks[0].anchor.path = 'src/missing.js'; }));
     assertRejected(r, '$.blocks[0].anchor.path', /does not exist in target@/);

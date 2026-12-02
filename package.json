@@ -1,7 +1,7 @@
 {
   "name": "verstat-skills",
   "private": true,
-  "version": "1.1.0",
+  "version": "2.0.0",
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -15,6 +15,7 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.1.0"
   }
 }

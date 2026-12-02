@@ -113,7 +113,7 @@ untracked file there), e.g. `<scratch>/verstat/<slug>/page.json`.
 - `schema: "verstat.page/1"`, `skill: "explain"`, `question`: the user's question as asked;
   `lang` only when the user asked for a language other than English.
 - `repos`: `{ "<name>": { "sha", "remote"? } }` — no `path`; `remote` is
-  `git remote get-url origin` when there is one, written without credentials. Anchors use `<name>`.
+  `git remote get-url origin` when there is one, written without credentials or a query string. Anchors use `<name>`.
 - `glossary`: domain terms of the answer with `definition`, `code` (the identifier), `aliases`
   (the inflected forms the texts use) and an anchor where the term is defined.
 - `blocks`: unique `id` per block, unique part `id`s inside a block.

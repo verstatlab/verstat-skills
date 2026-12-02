@@ -3,7 +3,9 @@ import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { wrapRender } from '../src/build.mjs';
+import { buildPage, wrapRender } from '../src/build.mjs';
+import { loadComponents } from '../src/components.mjs';
+import { validatePage } from '../src/validate.mjs';
 import { readChecksums } from '../src/vendor.mjs';
 import { FIXTURE_COMPONENTS, ROOT, appSource, commit, graphPage, makeRepo, notePage, run, tempDir, writeFiles, writePage } from './helpers.mjs';
 
@@ -48,6 +50,51 @@ describe('build', () => {
     const html = readFileSync(out, 'utf8');
     assert.deepEqual(embedded(html).repos, { target: { sha: repo.sha } });
     assert.ok(!html.includes(repo.dir));
+  });
+
+  test('removes credentials from a remote in the built page', () => {
+    const components = loadComponents([FIXTURE_COMPONENTS, join(ROOT, 'components')]);
+    const page = notePage(repo);
+    const result = validatePage(page, { components, pageDir: repo.dir, repoDirs: {} });
+    assert.deepEqual(result.errors, []);
+    page.repos.target.remote = 'https://user:secret@host/r.git';
+    const html = buildPage(page, result, { root: ROOT, components });
+    assert.equal(embedded(html).repos.target.remote, 'https://host/r.git');
+    assert.ok(!html.includes('secret'));
+    assert.ok(!html.includes('user:'));
+  });
+
+  test('removes a query string and fragment from a remote in the built page', () => {
+    const components = loadComponents([FIXTURE_COMPONENTS, join(ROOT, 'components')]);
+    const page = notePage(repo);
+    const result = validatePage(page, { components, pageDir: repo.dir, repoDirs: {} });
+    assert.deepEqual(result.errors, []);
+    page.repos.target.remote = 'https://host/r.git?access_token=secret#hash-7f3a';
+    const html = buildPage(page, result, { root: ROOT, components });
+    assert.equal(embedded(html).repos.target.remote, 'https://host/r.git');
+    assert.ok(!html.includes('secret'));
+    assert.ok(!html.includes('hash-7f3a'));
+  });
+
+  test('refuses to build a page whose remote carries credentials or a query string', () => {
+    for (const remote of ['https://user:secret@host/r.git', 'https://host/r.git?access_token=secret']) {
+      const page = notePage(repo);
+      page.repos.target.remote = remote;
+      const r = build(page);
+      assert.equal(r.code, 1, remote);
+      assert.match(r.stderr, /error: \$\.repos\.target\.remote: /);
+      assert.equal(r.html, null);
+    }
+  });
+
+  test('embeds a remote without credentials unchanged', () => {
+    for (const remote of ['https://github.com/org/r.git', 'git@github.com:org/r.git', 'ssh://git@github.com/org/r.git']) {
+      const page = notePage(repo);
+      page.repos.target.remote = remote;
+      const r = build(page);
+      assert.equal(r.code, 0, r.stderr);
+      assert.equal(embedded(r.html).repos.target.remote, remote);
+    }
   });
 
   test('embeds the page with anchor lines and the whole anchored file', () => {

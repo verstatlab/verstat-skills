@@ -72,8 +72,10 @@ Changes collect on `dev` and reach users in releases. Installed copies update on
    `npm run version-packages` (`changeset version`, then the version is copied into `plugin.json`
    and the marketplace entry), commits `Release X.Y.Z` to `dev` and opens the pull request
    `dev → main` titled `Release X.Y.Z` with the changelog section as its description, followed by a `Closes #N`
-   line for every issue the section names. It also starts CI on that commit, since a pull request
-   opened by a workflow starts no CI of its own.
+   line for every issue the section names. Each changelog entry starts with links to the pull
+   request and the commit that added its changeset, looked up on GitHub with the workflow's token;
+   to run `npm run version-packages` locally, set `GITHUB_TOKEN` (e.g. `GITHUB_TOKEN=$(gh auth token)`).
+   It also starts CI on that commit, since a pull request opened by a workflow starts no CI of its own.
    The workflow needs "Allow GitHub Actions to create and approve pull requests" turned on in the
    repository's Actions settings; without it, open the pull request by hand.
 2. Review and merge it with a merge commit. The Release workflow then tags `vX.Y.Z`, publishes a
