@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { cpSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { remoteWithoutCredentials } from '../src/page-schema.mjs';
+import { cleanRemote } from '../src/page-schema.mjs';
 import { FIXTURE_COMPONENTS, run, tempDir } from './helpers.mjs';
 
 describe('schema', () => {
@@ -76,16 +76,31 @@ describe('schema', () => {
 });
 
 describe('remote', () => {
-  test('remoteWithoutCredentials', () => {
-    assert.equal(remoteWithoutCredentials('https://user:secret@host/r.git'), 'https://host/r.git');
-    assert.equal(remoteWithoutCredentials('https://tok@github.com/o/r.git'), 'https://github.com/o/r.git');
-    assert.equal(remoteWithoutCredentials('git+ssh://git:pw@host/r.git'), 'git+ssh://git@host/r.git');
-    assert.equal(remoteWithoutCredentials('https://tok@github.com:org/r.git'), 'https://github.com:org/r.git');
-    assert.equal(remoteWithoutCredentials('https://user:secret@host:abc/r.git'), 'https://host:abc/r.git');
-    assert.equal(remoteWithoutCredentials('ssh://git:pw@host:abc/r.git'), 'ssh://git@host:abc/r.git');
-    assert.equal(remoteWithoutCredentials('ssh://git@host:abc/r.git'), null);
-    for (const clean of ['https://github.com/o/r.git', 'ssh://git@github.com/o/r.git', 'git@github.com:org/r.git', '/srv/r.git', '../r', 'not a url', undefined]) {
-      assert.equal(remoteWithoutCredentials(clean), null, String(clean));
+  test('cleanRemote', () => {
+    const creds = (remote) => ({ remote, credentials: true, query: false });
+    assert.deepEqual(cleanRemote('https://user:secret@host/r.git'), creds('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://tok@github.com/o/r.git'), creds('https://github.com/o/r.git'));
+    assert.deepEqual(cleanRemote('git+ssh://git:pw@host/r.git'), creds('git+ssh://git@host/r.git'));
+    assert.deepEqual(cleanRemote('https://tok@github.com:org/r.git'), creds('https://github.com:org/r.git'));
+    assert.deepEqual(cleanRemote('https://user:secret@host:abc/r.git'), creds('https://host:abc/r.git'));
+    assert.deepEqual(cleanRemote('ssh://git:pw@host:abc/r.git'), creds('ssh://git@host:abc/r.git'));
+    assert.equal(cleanRemote('ssh://git@host:abc/r.git'), null);
+    const query = (remote) => ({ remote, credentials: false, query: true });
+    assert.deepEqual(cleanRemote('https://host/r.git?access_token=secret'), query('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://host/r.git#secret'), query('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://host/r.git?'), query('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://host:abc/r.git#x'), query('https://host:abc/r.git'));
+    assert.deepEqual(cleanRemote('HTTP://host/r.git?t=x'), query('http://host/r.git'));
+    assert.deepEqual(cleanRemote('ftps://host/r.git#x'), query('ftps://host/r.git'));
+    assert.deepEqual(cleanRemote('ssh://git:pw@host/r.git?x=1'), creds('ssh://git@host/r.git?x=1'));
+    assert.deepEqual(cleanRemote('https://u:p@host/r.git?token=x#y'), { remote: 'https://host/r.git', credentials: true, query: true });
+    assert.deepEqual(cleanRemote('https://tok@host:org/r.git?private_token=x'), { remote: 'https://host:org/r.git', credentials: true, query: true });
+    assert.deepEqual(cleanRemote('https://tok#en@host/r.git'), creds('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://user:p?ss@host/r.git'), creds('https://host/r.git'));
+    assert.deepEqual(cleanRemote('https://ghp_abc?@github.com/o/r.git'), creds('https://github.com/o/r.git'));
+    assert.deepEqual(cleanRemote('https://u:p#w@host/r.git?t=x'), { remote: 'https://host/r.git', credentials: true, query: true });
+    for (const clean of ['https://github.com/o/r.git', 'ssh://git@github.com/o/r.git', 'git@github.com:org/r.git', 'git@github.com:org/r.git?x=1', 'ssh://git@host/r.git?x=1', 'ssh://git@host:abc/r.git?x=1', 'file:///srv/my#repo/r.git', 'git://host/r?x.git', '/srv/r.git', '../r', 'not a url', undefined]) {
+      assert.equal(cleanRemote(clean), null, String(clean));
     }
   });
 });

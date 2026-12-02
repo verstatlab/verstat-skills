@@ -174,7 +174,7 @@ verstat schema <type>
 - `schema: "verstat.page/1"`, `skill: "explain-pr"`, `question`: e.g. “What does PR #<n> change
   and how to review it?”; `lang` only when the user asked for a language other than English.
 - `repos`: `"<repo>": { "sha": <head> }` and `"<repo>@base": { "sha": <base> }`, each with
-  `remote` (`git remote get-url origin`, without credentials) when there is one — no `path`: the
+  `remote` (`git remote get-url origin`, without credentials or a query string) when there is one — no `path`: the
   checkouts go to `verstat` with `--repo`.
 - **Anchors** `{ repo, path, find, nth? }`: `find` copied verbatim from the file at that side's
   sha, a distinctive piece of one line; `nth` (from 1) when it occurs more than once. What the
