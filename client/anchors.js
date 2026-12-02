@@ -4,6 +4,7 @@
   var HOST_MAX_HEIGHT = 260;
   var drawerOpener = null;
   var armed = null;
+  var repaint = null;
 
   function fileOf(anchor) {
     return anchor && vs.page.code && vs.page.code[anchor.repo + ':' + anchor.path];
@@ -68,6 +69,7 @@
     if (drawer.hidden) return;
     drawer.hidden = true;
     drawer.replaceChildren();
+    repaint = null;
     if (drawerOpener && document.body.contains(drawerOpener)) drawerOpener.focus();
     drawerOpener = null;
   }
@@ -84,7 +86,13 @@
       'aria-label': vs.t('anchors.copyPath'),
       onclick: function () { vs.copy(copyText(anchor), vs.t('anchors.pathCopied')); },
     }, vs.icon('copy', 15));
-    var body = vs.el('div', { class: 'vs-drawer-body' }, wholeFile(anchor));
+    var md = vs.markdown && vs.markdown.fileView(anchor.path, fileOf(anchor), spansOf(anchor));
+    var body = vs.el('div', { class: 'vs-drawer-body' });
+    function fill() {
+      body.replaceChildren((md && md.paint()) || wholeFile(anchor));
+      var hit = body.querySelector('.vs-hit');
+      body.scrollTop = hit ? Math.max(0, hit.offsetTop - 120) : 0;
+    }
     drawer.replaceChildren(
       vs.el('div', { class: 'vs-backdrop', onclick: closeDrawer }),
       vs.el('aside', { class: 'vs-drawer-panel', role: 'dialog', 'aria-label': anchor.path }, [
@@ -93,6 +101,7 @@
             vs.el('span', { class: 'vs-drawer-path' }, anchor.path),
             vs.el('span', { class: 'vs-drawer-meta' }, anchor.repo + '@' + shaOf(anchor) + ' · ' + where(anchor)),
           ]),
+          md && md.node,
           copy,
           close,
         ]),
@@ -102,8 +111,8 @@
     drawerOpener = opener || null;
     drawer.hidden = false;
     close.focus();
-    var hit = body.querySelector('.vs-hit');
-    body.scrollTop = hit ? Math.max(0, hit.offsetTop - 120) : 0;
+    fill();
+    repaint = md && fill;
   }
 
   function chip(anchor, label) {
@@ -168,6 +177,7 @@
         if (e.key === 'Escape') closeDrawer();
       });
       document.addEventListener('click', onClick);
+      vs.on('markdown:view', function () { if (repaint) repaint(); });
       var hovered = null;
       document.addEventListener('mouseover', function (e) {
         if (e.target === hovered) return;

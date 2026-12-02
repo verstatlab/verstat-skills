@@ -169,7 +169,7 @@ should look at”).
 | **Moved code** | What was moved without changes, so it is not read twice | auto |
 | **Noise** | Imports, wiring, formatting — folded | auto |
 | **Changes by layer** (`changes`) | The PR code without noise, tests and documentation, split by the agent into layers in reading order; each layer is a block of its own and a route step. In a layer — file tabs, in a file — fragments with a kind “read / skim / skip”, a title, a description, a function, a commit, the agent's notes on lines and the fragment's test. The engine takes the fragment lines from git | mix |
-| **Documentation** (`doc-changes`) | Changed `.md` files as formatted Markdown with the `+` / `−` changes marked and a “formatted / raw diff” switch; the raw diff comes from git, not rebuilt from the parsed blocks | mix |
+| **Documentation** (`doc-changes`) | Changed `.md` files as formatted Markdown with the `+` / `−` changes marked and a “formatted / raw diff” switch, one choice for the whole page; the raw diff comes from git, not rebuilt from the parsed blocks | mix |
 | **What the reviewer should look at** (`reviewer-focus`) | The end of `explain-pr`: a numbered list of the places to look at first | agent |
 
 Notes on lines are part of `changes`; there is no separate block for them. There is no separate
@@ -382,7 +382,9 @@ chip, the theme button.
   border on hover. Hovering opens nothing. A click opens a right drawer `min(720px, 100vw)` with
   the whole file. The drawer header: the path, `repo@sha · line N` / `lines A–B` / `file`, a copy
   button (32×32) — copies `repo/path:A-B`, and “close”. A file anchor — the file from the top with
-  no highlight; a line, a range or several lines — scrolled to the first and all highlighted.
+  no highlight; a line, a range or several lines — scrolled to the first and all highlighted. A
+  Markdown file has a “formatted / raw” switch and opens formatted; the choice is one for the page,
+  shared with the Documentation cards, and is not stored.
 - **Block click.** When a row or a card has one code chip, the whole row is clickable (up to 260px
   high), and the chip is highlighted while the pointer is over the row. Several chips — only the
   chips. Selecting text does not open the drawer.

@@ -4,7 +4,7 @@ import { commitStatus, readFileAt } from './git.mjs';
 
 export const DOC_CONTEXT = 3;
 export const DOC_VERSION_LINES = 4000;
-const DOC_PATH = /\.(?:md|markdown)$/i;
+export const DOC_PATH = /\.(?:md|markdown)$/i;
 const DOC_KINDS = { '+': 'add', '-': 'del', ' ': 'context' };
 
 function docIsObject(v) {
