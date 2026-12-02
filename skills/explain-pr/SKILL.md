@@ -173,8 +173,9 @@ verstat schema <type>
 
 - `schema: "verstat.page/1"`, `skill: "explain-pr"`, `question`: e.g. “What does PR #<n> change
   and how to review it?”; `lang` only when the user asked for a language other than English.
-- `repos`: `"<repo>": { "sha": <head>, "path": <head checkout> }` and
-  `"<repo>@base": { "sha": <base>, "path": <base checkout> }`.
+- `repos`: `"<repo>": { "sha": <head> }` and `"<repo>@base": { "sha": <base> }`, each with
+  `remote` (`git remote get-url origin`, without credentials) when there is one — no `path`: the
+  checkouts go to `verstat` with `--repo`.
 - **Anchors** `{ repo, path, find, nth? }`: `find` copied verbatim from the file at that side's
   sha, a distinctive piece of one line; `nth` (from 1) when it occurs more than once. What the
   change added or kept points into `<repo>`; what it removed, into `<repo>@base`. The page embeds
@@ -200,7 +201,7 @@ verstat schema <type>
 ## 6. Validate
 
 ```bash
-verstat validate <page.json>
+verstat validate <page.json> --repo <repo>=<head checkout> --repo <repo>@base=<base checkout>
 ```
 
 Fix every `error:` line on stderr and repeat until exit 0. Reread every `inferred:` line: a wrong
@@ -209,7 +210,7 @@ anchor (fix it) or a real deduction (leave it — shown as “inferred”).
 ## 7. Build and hand over
 
 ```bash
-verstat build <page.json> -o <page.html>
+verstat build <page.json> --repo <repo>=<head checkout> --repo <repo>@base=<base checkout> -o <page.html>
 ```
 
 Check the exit code. Give the user the path of the HTML file; it opens from disk with no network.

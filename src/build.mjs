@@ -112,6 +112,7 @@ export function pageStrings(root, lang = 'en', types = null) {
 
 export function buildPage(page, result, { root, components }) {
   const data = JSON.parse(JSON.stringify(page));
+  for (const repo of Object.values(data.repos)) delete repo.path;
 
   const embedded = new Map();
   for (const a of result.anchors) {

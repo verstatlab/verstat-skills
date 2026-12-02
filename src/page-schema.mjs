@@ -45,7 +45,8 @@ export const pageSchema = {
         path: {
           type: 'string',
           minLength: 1,
-          description: 'Local checkout of the repo: absolute, or relative to the page file. Overridden by `--repo <name>=<dir>`; defaults to the page file\'s directory.',
+          description:
+            'Local checkout of the repo, for validation only: absolute, or relative to the page file. Prefer `--repo <name>=<dir>`, which overrides it; defaults to the page file\'s directory. Never embedded in the built page.',
         },
       },
     },

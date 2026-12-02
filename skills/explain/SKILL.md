@@ -62,8 +62,9 @@ Fix the scope: which repos, services and files the answer touches. For each repo
 - run `git status --porcelain --untracked-files=no` in it. If it lists anything, the engine will
   reject the page. Ask the user to commit or stash, or work from a clean worktree
   (`git worktree add <dir> HEAD`) — do not stash or commit their work yourself;
-- pin it: `git rev-parse HEAD` → `repos.<name>.sha`; `repos.<name>.path` is the checkout
-  (absolute path). Anchors are read with git at that sha, so read the code at that sha too.
+- pin it: `git rev-parse HEAD` → `repos.<name>.sha`. Note the checkout directory: you pass it to
+  `verstat` with `--repo <name>=<dir>`, it does not go into the page. Anchors are read with git at
+  that sha, so read the code at that sha too.
 
 ## 2. Gather facts
 
@@ -111,7 +112,8 @@ untracked file there), e.g. `<scratch>/verstat/<slug>/page.json`.
 
 - `schema: "verstat.page/1"`, `skill: "explain"`, `question`: the user's question as asked;
   `lang` only when the user asked for a language other than English.
-- `repos`: `{ "<name>": { "sha", "path", "remote"? } }`; anchors use `<name>`.
+- `repos`: `{ "<name>": { "sha", "remote"? } }` — no `path`; `remote` is
+  `git remote get-url origin` when there is one, written without credentials. Anchors use `<name>`.
 - `glossary`: domain terms of the answer with `definition`, `code` (the identifier), `aliases`
   (the inflected forms the texts use) and an anchor where the term is defined.
 - `blocks`: unique `id` per block, unique part `id`s inside a block.
@@ -148,10 +150,10 @@ untracked file there), e.g. `<scratch>/verstat/<slug>/page.json`.
 ## 6. Validate
 
 ```bash
-verstat validate <page.json>
+verstat validate <page.json> --repo <name>=<checkout>
 ```
 
-Exit 0 prints `ok` and one `inferred: <path> — <reason>` line per claim whose content check
+Pass one `--repo` per repo in `repos`. Exit 0 prints `ok` and one `inferred: <path> — <reason>` line per claim whose content check
 failed. Exit 1 prints `error: <json path>: <message>` lines on stderr: fix every one (a wrong
 `find`, a missing `nth`, a field the schema does not allow, a route step pointing at a missing
 block or part) and run it again until it passes. Then reread each `inferred` line: either the
@@ -161,10 +163,10 @@ as “inferred”).
 ## 7. Build and hand over
 
 ```bash
-verstat build <page.json> -o <page.html>
+verstat build <page.json> --repo <name>=<checkout> -o <page.html>
 ```
 
-Check the exit code (a failed build leaves an older file as it was). Give the user the path of the
+Pass the same `--repo` flags as to `validate`. Check the exit code (a failed build leaves an older file as it was). Give the user the path of the
 HTML file. Tell them it opens from disk with no network, and that it **embeds every file an anchor
 points into, whole** (the page footer says so too) — they should think before forwarding it outside
 the people who may see that code.
