@@ -2,34 +2,50 @@ export const PAGE_SCHEMA_ID = 'verstat:page';
 export const SHA_PATTERN = '^(?:[0-9a-f]{7,40}|[0-9a-f]{64})$';
 
 const SSH_SCHEMES = new Set(['ssh:', 'git+ssh:', 'ssh+git:']);
+// git reads `?` and `#` as a query or fragment only in a URL it hands to curl; elsewhere they are path characters
+const QUERY_SCHEMES = /^(?:https?|ftps?):\/\//i;
 
-// null when `remote` carries no credentials, otherwise the remote without them
-export function remoteWithoutCredentials(remote) {
+// null when `remote` is safe to embed; otherwise the cleaned remote and what was dropped
+export function cleanRemote(remote) {
   if (typeof remote !== 'string' || !/^[a-z][a-z0-9+.-]*:\/\//i.test(remote)) return null;
+  // a raw ? or # in the user info would otherwise be read as a query and keep the part before it
+  const hidden = remote.match(/^([a-z][a-z0-9+.-]*:\/\/)[^/]*[?#][^/]*@(.*)$/is);
+  if (hidden) {
+    const rest = `${hidden[1]}${hidden[2]}`;
+    const inner = cleanRemote(rest);
+    return { remote: inner ? inner.remote : rest, credentials: true, query: inner ? inner.query : false };
+  }
+  const query = QUERY_SCHEMES.test(remote) && /[?#]/.test(remote);
   let url;
   try {
     url = new URL(remote);
   } catch {
-    return unparsedWithoutCredentials(remote);
+    return unparsedClean(remote, query);
   }
   const ssh = SSH_SCHEMES.has(url.protocol);
-  if (!url.password && !(url.username && !ssh)) return null;
+  const credentials = Boolean(url.password || (url.username && !ssh));
+  if (!credentials && !query) return null;
   if (!ssh) url.username = '';
   url.password = '';
-  return url.href;
+  if (query) {
+    url.search = '';
+    url.hash = '';
+  }
+  return { remote: url.href, credentials, query };
 }
 
 // for a remote `new URL` rejects (e.g. `https://tok@host:org/r.git`): the same rule, read by hand
-function unparsedWithoutCredentials(remote) {
+function unparsedClean(remote, query) {
   const [, scheme, authority, rest] = remote.match(/^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*)(.*)$/is);
+  const path = query ? rest.replace(/[?#].*$/s, '') : rest;
   const at = authority.lastIndexOf('@');
-  if (at < 0) return null;
-  const userinfo = authority.slice(0, at);
+  const userinfo = at < 0 ? '' : authority.slice(0, at);
   const colon = userinfo.indexOf(':');
   const ssh = SSH_SCHEMES.has(scheme.slice(0, -2).toLowerCase());
-  if (ssh && colon < 0) return null;
-  const kept = ssh ? `${userinfo.slice(0, colon)}@` : '';
-  return `${scheme}${kept}${authority.slice(at + 1)}${rest}`;
+  const credentials = at >= 0 && !(ssh && colon < 0);
+  if (!credentials && !query) return null;
+  const kept = ssh && at >= 0 ? `${userinfo.slice(0, colon)}@` : '';
+  return { remote: `${scheme}${kept}${authority.slice(at + 1)}${path}`, credentials, query };
 }
 
 export const pageSchema = {
@@ -74,7 +90,7 @@ export const pageSchema = {
         remote: {
           type: 'string',
           description:
-            'The repo\'s clone URL, from `git remote get-url origin`, written without a user name or password: a URL with a password, or with a user name under any scheme other than `ssh://`, `git+ssh://` or `ssh+git://`, is rejected.',
+            'The repo\'s clone URL, from `git remote get-url origin`, written without a user name or password and without a query string or fragment: a URL with a password, with a user name under any scheme other than `ssh://`, `git+ssh://` or `ssh+git://`, or an `http(s)://` or `ftp(s)://` URL with a query string or fragment (a clone URL needs neither, and either can carry a token) is rejected.',
         },
         sha: { type: 'string', pattern: SHA_PATTERN, description: 'The commit every anchor into this repo is read at.' },
         path: {

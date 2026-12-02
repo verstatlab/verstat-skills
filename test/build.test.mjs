@@ -64,13 +64,27 @@ describe('build', () => {
     assert.ok(!html.includes('user:'));
   });
 
-  test('refuses to build a page whose remote carries credentials', () => {
+  test('removes a query string and fragment from a remote in the built page', () => {
+    const components = loadComponents([FIXTURE_COMPONENTS, join(ROOT, 'components')]);
     const page = notePage(repo);
-    page.repos.target.remote = 'https://user:secret@host/r.git';
-    const r = build(page);
-    assert.equal(r.code, 1);
-    assert.match(r.stderr, /error: \$\.repos\.target\.remote: /);
-    assert.equal(r.html, null);
+    const result = validatePage(page, { components, pageDir: repo.dir, repoDirs: {} });
+    assert.deepEqual(result.errors, []);
+    page.repos.target.remote = 'https://host/r.git?access_token=secret#hash-7f3a';
+    const html = buildPage(page, result, { root: ROOT, components });
+    assert.equal(embedded(html).repos.target.remote, 'https://host/r.git');
+    assert.ok(!html.includes('secret'));
+    assert.ok(!html.includes('hash-7f3a'));
+  });
+
+  test('refuses to build a page whose remote carries credentials or a query string', () => {
+    for (const remote of ['https://user:secret@host/r.git', 'https://host/r.git?access_token=secret']) {
+      const page = notePage(repo);
+      page.repos.target.remote = remote;
+      const r = build(page);
+      assert.equal(r.code, 1, remote);
+      assert.match(r.stderr, /error: \$\.repos\.target\.remote: /);
+      assert.equal(r.html, null);
+    }
   });
 
   test('embeds a remote without credentials unchanged', () => {
