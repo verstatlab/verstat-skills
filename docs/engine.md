@@ -305,8 +305,9 @@ match, `findEnd` does not occur after `find`, or `nth` / `findEnd` stand next to
 `find`. The error names the field: `find`, `find[1]`, `find[1].nth`, `findEnd`.
 
 **Where a checkout is.** `--repo <name>=<dir>` first, then `repos.<name>.path` (absolute, or
-relative to the page file), then the page file's own folder. `path` is the one field the engine
-adds to the page model: without it, a page could not name a checkout.
+relative to the page file), then the page file's own folder. `--repo` is the recommended way: a
+checkout is a fact of the machine that validates, not of the page. `path` stays accepted for
+validation, but it is machine-local, so the engine removes it from the built page.
 
 **Dirty tree.** A bare repo has no working tree and is not checked; a bare clone is a fine
 checkout for the engine. A repo whose working tree has uncommitted changes to tracked files is rejected,
@@ -341,11 +342,11 @@ needs git 2.45. They reduce what a checkout can do; they do not make an untruste
 | Marker | Replaced with |
 |---|---|
 | `<!--verstat:head-->` | one `@font-face` per vendored font face (woff2 as a `data:` URL), then `client/*.css`, inlined |
-| `<!--verstat:data-->` | `<script type="application/json" id="verstat-page">`: the page, plus `code`, `engine` and `validation`; then `<script type="application/json" id="verstat-strings">`: the UI strings (see **Page language**) |
+| `<!--verstat:data-->` | `<script type="application/json" id="verstat-page">`: the page without `repos.*.path`, plus `code`, `engine` and `validation`; then `<script type="application/json" id="verstat-strings">`: the UI strings (see **Page language**) |
 | `<!--verstat:scripts-->` | the vendor libraries the page needs, then `client/*.js` in alphabetical order, then each page type's `render.js` |
 | `<!--verstat:licenses-->` | `<script type="text/plain" id="verstat-licenses">` with the licence of each included library and of the fonts; the fonts are on every page, so this block always is too |
 
-In the embedded data every anchor with lines gains `line` and `endLine` (its first span), and
+In the embedded data each repo keeps `sha` and `remote` but loses `path`, and every anchor with lines gains `line` and `endLine` (its first span), and
 `spans: [[from, to], …]` when it has more than one; a file anchor gains nothing.
 `code["<repo>:<path>"]` (repo names may not contain `:`) holds `{ sha, lines }`: the **whole file**,
 once per file any anchor points into, so a page grows by the size of the files it anchors; each `changes` file and fragment gains `diff` (see **Changes**).

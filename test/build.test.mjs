@@ -33,6 +33,23 @@ describe('build', () => {
     assert.match(r.html, /verstat\.register\("fixture-note"/);
   });
 
+  test('leaves the checkout path out of the built page', () => {
+    const withPath = build(notePage(repo));
+    assert.equal(withPath.code, 0, withPath.stderr);
+    assert.deepEqual(embedded(withPath.html).repos, { target: { sha: repo.sha } });
+    assert.ok(!withPath.html.includes(repo.dir));
+
+    const page = notePage(repo);
+    delete page.repos.target.path;
+    const dir = tempDir('verstat-build-');
+    const out = join(dir, 'page.html');
+    const r = run(['build', writePage(page), '--repo', `target=${repo.dir}`, '-o', out]);
+    assert.equal(r.code, 0, r.stderr);
+    const html = readFileSync(out, 'utf8');
+    assert.deepEqual(embedded(html).repos, { target: { sha: repo.sha } });
+    assert.ok(!html.includes(repo.dir));
+  });
+
   test('embeds the page with anchor lines and the whole anchored file', () => {
     const data = embedded(build(notePage(repo)).html);
     assert.equal(data.blocks[0].anchor.line, 50);
