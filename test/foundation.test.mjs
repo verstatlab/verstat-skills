@@ -144,6 +144,43 @@ describe('foundation blocks', () => {
     assert.match(r.stderr, /\$\.blocks\[0\]/);
   });
 
+  test('a PR brief with a subtitle is rejected', () => {
+    const page = fixturePage('foundation');
+    page.blocks[0].pr = { title: 'Add a thing', head: 'feature/thing', base: 'main', additions: 3, deletions: 1 };
+    page.blocks[0].subtitle = '#1 · merged';
+    const r = run(['validate', writePage(page)]);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /\$\.blocks\[0\]/);
+    assert.match(r.stderr, /subtitle/);
+  });
+
+  test('a brief without pr keeps its subtitle', () => {
+    const page = fixturePage('foundation');
+    delete page.blocks[0].pr;
+    page.blocks[0].subtitle = 'express 5.3.0 · router 2.2.0';
+    const r = run(['validate', writePage(page)]);
+    assert.equal(r.code, 0, r.stderr);
+  });
+
+  test('the brief renders its subtitle only without pr', () => {
+    const page = fixturePage('foundation');
+    const classes = [];
+    const ctx = {
+      ...i18n(), page, part: (n) => n, isInferred: () => false, anchorChip: () => null, sourceChip: () => null,
+      number: '01', plural: (n) => String(n),
+      el: (tag, attrs) => { classes.push((attrs && attrs.class) || ''); return { append() {} }; },
+    };
+    const render = loadRender('brief').fn;
+    const pr = { title: 'Add a thing', head: 'feature/thing', base: 'main', additions: 3, deletions: 1 };
+    render({ ...page.blocks[0], subtitle: 'one line', pr }, ctx);
+    assert.ok(!classes.some((c) => c.includes('vs-brief-sub')));
+    assert.ok(classes.includes('vs-brief-stats'));
+    classes.length = 0;
+    const { pr: _drop, ...plain } = page.blocks[0];
+    render({ ...plain, subtitle: 'one line' }, ctx);
+    assert.ok(classes.some((c) => c.includes('vs-brief-sub')));
+  });
+
   test('Mermaid ids keep different names apart', () => {
     const window = {};
     runInNewContext(readFileSync(join(ROOT, 'client', 'mermaid.js'), 'utf8'), { window });

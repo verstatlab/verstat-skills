@@ -8,3 +8,4 @@
 .vs-read-box[aria-pressed="true"] > span { background: var(--vs-add); border-color: var(--vs-add); }
 .vs-read-box[aria-pressed="true"] svg { visibility: visible; }
 .vs-read-line { margin: -12px 0 20px; }
+@media (min-width: 1280px) { body.vs-has-route .vs-read-line { display: none; } }

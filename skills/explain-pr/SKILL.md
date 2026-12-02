@@ -108,7 +108,8 @@ after · 05 rules · 06 documentation · 07–09 three layers · 10 test coverag
 noise · 13 open questions · 14 what to look at; `risks`, when present, just before the last):
 
 1. `brief` — the change in 1–2 sentences, with `pr` (`title`, `head`, `base`, `additions`,
-   `deletions`, `files`, `commits`) and `numbers` (e.g. real changed lines vs moved vs noise).
+   `deletions`, `files`, `commits`) and `numbers` (e.g. real changed lines vs moved vs noise). No
+   `subtitle`: the stats line under the h1 carries the PR's head, base and size.
 2. `claimed-vs-done` — each promise of the PR description (and of commit messages, when the
    description is thin) with the anchor where it is done, or marked not found.
 3. `commits`. (Domain terms the change introduces or relies on go into the page's `glossary`.)
