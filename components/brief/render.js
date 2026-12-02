@@ -11,7 +11,7 @@ export default function (block, ctx) {
     ]),
     el('h1', {}, block.title || (pr && pr.title) || ctx.page.question),
   );
-  if (block.subtitle) root.append(el('p', { class: 'vs-sub vs-brief-sub' }, block.subtitle));
+  if (block.subtitle && !pr) root.append(el('p', { class: 'vs-sub vs-brief-sub' }, block.subtitle));
 
   if (pr) {
     const stats = [

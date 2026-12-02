@@ -360,8 +360,9 @@ tabs). It adds `verstat.read` (also `ctx.read`):
 Marks are kept in `localStorage` under `verstat.read.<hash of the question and the repo shas>`, so
 they survive a reload and do not leak to another page. “reset” keeps its place but is invisible
 and out of the tab order while nothing is marked. The line is shown in the rail under the question
-and, on the page, at the end of the brief's stats line (or after the first `h1`), only when some
-block registered a file.
+and, on the page, on its own line after the brief's stats line (or after the first `h1`); the page
+line is hidden while the rail is shown (1280px and wider, on a page with a route). Neither appears
+unless some block registered a file.
 
 ## Commits
 

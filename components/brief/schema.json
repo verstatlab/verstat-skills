@@ -8,6 +8,18 @@
     "answer"
   ],
   "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": {
+        "subtitle": false
+      }
+    },
+    {
+      "properties": {
+        "pr": false
+      }
+    }
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -22,7 +34,7 @@
     },
     "subtitle": {
       "type": "string",
-      "description": "One line under the heading."
+      "description": "One line under the heading. Not with `pr`: a pull request's brief has the stats line there."
     },
     "answer": {
       "type": "string",
