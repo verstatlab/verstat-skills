@@ -1,5 +1,17 @@
 # verstat-skills
 
+## 2.0.0
+
+### Major Changes
+
+- [#22](https://github.com/verstatlab/verstat-skills/pull/22) [`e331a95`](https://github.com/verstatlab/verstat-skills/commit/e331a95b5a1361bebed221ee8556f60a3c73ec52) - An explain-pr page's brief shows only the stats line under its heading: `verstat validate` rejects a `subtitle` on a brief with `pr`, and the reading progress no longer sits inside the stats line — it is shown in the left rail, or on its own line in the brief where the rail is hidden ([#21](https://github.com/verstatlab/verstat-skills/issues/21)). A PR brief built before this release that has a `subtitle` no longer validates: remove the `subtitle` or move its text to the brief's `note`.
+
+### Patch Changes
+
+- [#17](https://github.com/verstatlab/verstat-skills/pull/17) [`766b0eb`](https://github.com/verstatlab/verstat-skills/commit/766b0eb5f34217f17ab9b4cdf656b311ace2198d) - `verstat validate` rejects a repo `remote` that carries a user name or password, and a built page never embeds one ([#15](https://github.com/verstatlab/verstat-skills/issues/15)).
+
+- [#20](https://github.com/verstatlab/verstat-skills/pull/20) [`0d2c925`](https://github.com/verstatlab/verstat-skills/commit/0d2c925e0efd5d5f055d328f407e9578b713fa02) - `verstat validate` rejects an `http(s)://` or `ftp(s)://` repo `remote` with a query string or fragment, which can carry an access token, and a built page never embeds one ([#18](https://github.com/verstatlab/verstat-skills/issues/18)).
+
 ## 1.1.0
 
 ### Minor Changes
