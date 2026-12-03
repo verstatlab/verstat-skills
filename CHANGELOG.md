@@ -1,5 +1,11 @@
 # verstat-skills
 
+## 2.0.1
+
+### Patch Changes
+
+- [#25](https://github.com/verstatlab/verstat-skills/pull/25) [`b03fd84`](https://github.com/verstatlab/verstat-skills/commit/b03fd84da4421496d60affe6fb4baba23e119f11) - Code and diff rows keep their background across the whole width when a long line scrolls the block sideways, in diffs, the raw Markdown view, code boxes and the code drawer ([#24](https://github.com/verstatlab/verstat-skills/issues/24)).
+
 ## 2.0.0
 
 ### Major Changes
