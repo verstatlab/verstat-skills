@@ -427,8 +427,8 @@ svg .vs-removed { stroke: var(--vs-del); stroke-dasharray: var(--vs-dash); }
 .vs-term-name { font-weight: 600; }
 .vs-term-def { font-size: 14px; line-height: 1.45; }
 
-.vs-code { font-family: var(--vs-mono); font-size: 12px; line-height: 1.65; overflow-x: auto; padding: 6px 0; }
-.vs-code-line { display: flex; padding-right: 12px; min-width: max-content; }
+.vs-code { font-family: var(--vs-mono); font-size: 12px; line-height: 1.65; overflow-x: auto; padding: 6px 0; display: grid; grid-template-columns: minmax(max-content, 1fr); }
+.vs-code-line { display: flex; padding-right: 12px; }
 .vs-code-num { width: 52px; flex: none; text-align: right; padding-right: 14px; color: var(--vs-muted); border-left: 3px solid transparent; user-select: none; }
 .vs-code-text { white-space: pre; }
 .vs-code-line.vs-hit { background: var(--vs-accent-soft); }
