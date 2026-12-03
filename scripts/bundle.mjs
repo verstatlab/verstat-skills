@@ -1,5 +1,5 @@
-import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -102,9 +102,49 @@ function addNodeImport(map, spec, clause, from) {
   }
 }
 
+export const SKILL_COPY_DIRS = ['client', 'components', 'locales', 'vendor'];
+export const SKILL_COPY_ENTRIES = ['bin', ...SKILL_COPY_DIRS, 'VERSION'];
+
+export function skillNames(base = root) {
+  const dir = join(base, 'skills');
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, 'SKILL.md')))
+    .map((e) => e.name)
+    .sort();
+}
+
+export function skillCopy(base = root) {
+  const files = new Map();
+  files.set('bin/verstat.mjs', Buffer.from(bundle(join(base, 'src', 'cli.mjs'))));
+  const walk = (rel) => {
+    for (const e of readdirSync(join(base, rel), { withFileTypes: true })) {
+      if (e.name.startsWith('.')) continue;
+      const path = `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(path);
+      else files.set(path, readFileSync(join(base, path)));
+    }
+  };
+  for (const dir of SKILL_COPY_DIRS) walk(dir);
+  const { version } = JSON.parse(readFileSync(join(base, '.claude-plugin', 'plugin.json'), 'utf8'));
+  files.set('VERSION', Buffer.from(`${version}\n`));
+  return files;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const out = resolve(root, 'bin', 'verstat.mjs');
   writeFileSync(out, bundle(resolve(root, 'src', 'cli.mjs')));
   chmodSync(out, 0o755);
   process.stdout.write(`wrote ${relative(root, out)}\n`);
+
+  const files = skillCopy();
+  for (const name of skillNames()) {
+    const dir = join(root, 'skills', name);
+    for (const entry of SKILL_COPY_ENTRIES) rmSync(join(dir, entry), { recursive: true, force: true });
+    for (const [path, bytes] of files) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), bytes);
+    }
+    chmodSync(join(dir, 'bin', 'verstat.mjs'), 0o755);
+    process.stdout.write(`wrote ${relative(root, dir)}/ (${files.size} files)\n`);
+  }
 }

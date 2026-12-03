@@ -10,7 +10,12 @@ export function engineVersion(root) {
   try {
     return JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')).version || 'unknown';
   } catch {
-    return 'unknown';
+    // A skill copy (skills/<name>/) carries no plugin manifest, only a VERSION file.
+    try {
+      return readFileSync(join(root, 'VERSION'), 'utf8').trim() || 'unknown';
+    } catch {
+      return 'unknown';
+    }
   }
 }
 

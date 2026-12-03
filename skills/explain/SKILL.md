@@ -2,9 +2,9 @@
 name: explain
 description: Answer a question about how code works with one self-contained HTML page whose every claim is anchored to a line of code and checked by a validator. Use when the user asks how something works across services or files, which states an entity goes through, where a value comes from, what rules decide something, when something happens, what happens when a part fails, what a system or module consists of, or asks for a tour of a codebase. Not for pull requests or diffs (use explain-pr).
 allowed-tools:
-  - Bash(node ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs *)
-  - Bash(deno run -A ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs *)
-  - Bash(bun ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs *)
+  - Bash(node ${CLAUDE_SKILL_DIR}/bin/verstat.mjs *)
+  - Bash(deno run -A ${CLAUDE_SKILL_DIR}/bin/verstat.mjs *)
+  - Bash(bun ${CLAUDE_SKILL_DIR}/bin/verstat.mjs *)
 ---
 
 # explain
@@ -15,18 +15,20 @@ checks each anchor against the repo at a pinned commit. Page texts are in Englis
 for another language, write them in it and set `lang` to its tag (`uk`, `de`, …); the page UI
 follows for the languages verstat has a dictionary for (`en`, `uk`) and stays English otherwise.
 
-The engine is `${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs`. Below, `verstat <args>` means running it
-with the runtime found in step 0, spelled exactly like this (unquoted path):
+The engine is `${CLAUDE_SKILL_DIR}/bin/verstat.mjs`. `${CLAUDE_SKILL_DIR}` is the folder this
+SKILL.md is in; if your agent left it as written, put that folder's path in its place.
+Below, `verstat <args>` means running it with the runtime found in step 0, spelled exactly like
+this (unquoted path):
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs <args>
-deno run -A ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs <args>
-bun ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs <args>
+node ${CLAUDE_SKILL_DIR}/bin/verstat.mjs <args>
+deno run -A ${CLAUDE_SKILL_DIR}/bin/verstat.mjs <args>
+bun ${CLAUDE_SKILL_DIR}/bin/verstat.mjs <args>
 ```
 
 ## 0. A JS runtime is required
 
-Run `node ${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs schema page`. If `node` is missing (command not
+Run `node ${CLAUDE_SKILL_DIR}/bin/verstat.mjs schema page`. If `node` is missing (command not
 found) or older than 18, try the `deno run -A …` form, then the `bun …` form. Use the first one
 that prints the page schema for every later call.
 

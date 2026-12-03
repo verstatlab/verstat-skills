@@ -1,7 +1,7 @@
 {
   "name": "verstat-skills",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -11,7 +11,7 @@
     "examples": "node scripts/examples.mjs",
     "test": "node --test test/*.test.mjs",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/sync-plugin-version.mjs"
+    "version-packages": "changeset version && node scripts/sync-plugin-version.mjs && node scripts/bundle.mjs"
   },
   "license": "MIT",
   "devDependencies": {
