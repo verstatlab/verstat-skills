@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "verstat-skills",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "source": "./",
       "description": "explain and explain-pr: answer questions about code and pull requests with an offline HTML page anchored to code lines."
     }

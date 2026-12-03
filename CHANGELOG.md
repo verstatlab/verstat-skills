@@ -1,5 +1,11 @@
 # verstat-skills
 
+## 2.1.0
+
+### Minor Changes
+
+- [#28](https://github.com/verstatlab/verstat-skills/pull/28) [`d396457`](https://github.com/verstatlab/verstat-skills/commit/d396457fa698812a9c070453a2815d0776bced7a) - The skills install into any agent with `npx skills add verstatlab/verstat-skills`: each skill folder carries its own copy of the engine ([#27](https://github.com/verstatlab/verstat-skills/issues/27)).
+
 ## 2.0.1
 
 ### Patch Changes
