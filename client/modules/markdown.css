@@ -124,8 +124,8 @@
 .vs-md-whole .vs-md-row.vs-hit, .vs-md-whole .vs-md-cell.vs-hit, .vs-md-whole .vs-hit .vs-md-pre { background: var(--vs-accent-soft); }
 .vs-md-whole .vs-md-row.vs-hit, .vs-md-whole .vs-md-cell.vs-hit-first { box-shadow: inset 3px 0 var(--vs-accent); }
 
-.vs-md-raw { overflow-x: auto; font-family: var(--vs-mono); font-size: 12px; line-height: 1.6; background: var(--vs-code-bg); border: 1px solid var(--vs-rule); border-radius: var(--vs-r); }
-.vs-md-rawline { display: grid; grid-template-columns: 40px 40px 16px max-content; min-width: 100%; width: max-content; }
+.vs-md-raw { overflow-x: auto; font-family: var(--vs-mono); font-size: 12px; line-height: 1.6; background: var(--vs-code-bg); border: 1px solid var(--vs-rule); border-radius: var(--vs-r); display: grid; grid-template-columns: minmax(max-content, 1fr); }
+.vs-md-rawline { display: grid; grid-template-columns: 40px 40px 16px max-content; }
 .vs-md-rawline.vs-md-del { text-decoration: none; }
 .vs-md-rawtext { white-space: pre; padding-right: 12px; }
 

@@ -87,8 +87,10 @@
   font-size: 12px;
   line-height: 1.6;
   overflow-x: auto;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
 }
-.vs-acc-line { display: block; min-height: 1.6em; white-space: pre; min-width: 100%; width: max-content; }
+.vs-acc-line { display: block; min-height: 1.6em; white-space: pre; }
 .vs-acc-add { background: var(--vs-add-soft); }
 .vs-acc-del { background: var(--vs-del-soft); }
 .vs-acc-mark { display: inline-block; width: 18px; font-weight: 700; }

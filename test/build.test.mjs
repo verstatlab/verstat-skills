@@ -174,6 +174,31 @@ describe('build', () => {
     assert.deepEqual(media, block(':root[data-theme="dark"] {'));
   });
 
+  test('every row of a horizontally scrolling code box spans the widest row', () => {
+    const source = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
+    const rule = (css, selector) => {
+      const at = css.search(new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{`));
+      assert.ok(at >= 0, `${selector} present`);
+      return css.slice(at, css.indexOf('}', at));
+    };
+    const boxes = [
+      [source('client', 'modules', 'markdown.css'), '.vs-md-raw', '.vs-md-rawline'],
+      [source('client', 'verstat.css'), '.vs-code', '.vs-code-line'],
+      [source('client', 'changes.css'), '.vs-acc-pre', '.vs-acc-line'],
+      [source('components', 'changes', 'render.js'), '.vs-ch-code', '.vs-ch-row'],
+      [source('components', 'changes', 'render.js'), '.vs-ch-test-code', '.vs-ch-row'],
+    ];
+    for (const [css, box, row] of boxes) {
+      const body = rule(css, box);
+      assert.match(body, /display: grid;/, `${box} is a grid`);
+      assert.match(body, /grid-template-columns: minmax\(max-content, 1fr\);/, `${box} sizes its column to the widest row`);
+      const own = css.match(new RegExp(`(^|\\n)${row.replace(/\./g, '\\.')} \\{[^}]*\\}`, 'g')) ?? [];
+      for (const r of own) assert.doesNotMatch(r, /(min-)?width: (max-content|100%)/, `${row} sets no width of its own`);
+    }
+    const changes = source('components', 'changes', 'render.js');
+    assert.match(rule(changes, '.vs-ch-code > .vs-ch-card, .vs-ch-code > .vs-ch-flag'), /contain: inline-size;/, 'a loose note card or the truncation flag does not widen the diff column');
+  });
+
   test('embeds validation counts for the bar', () => {
     const page = notePage(repo);
     page.blocks[1].claims[0].symbol = 'shutdown';

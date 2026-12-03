@@ -30,8 +30,7 @@ const CSS = `
 .vs-ch-chev { font-size: 13px; width: 12px; text-align: center; }
 .vs-ch-desc { grid-column: 3 / 5; font-size: 13.5px; line-height: 1.45; color: var(--vs-muted); }
 .vs-ch-fn { font-family: var(--vs-mono); font-size: 12px; }
-.vs-ch-code { background: var(--vs-code-bg); font-family: var(--vs-mono); font-size: 12.5px; line-height: 1.7; overflow-x: auto; padding: 6px 0; }
-.vs-ch-row { min-width: max-content; }
+.vs-ch-code { background: var(--vs-code-bg); font-family: var(--vs-mono); font-size: 12.5px; line-height: 1.7; overflow-x: auto; padding: 6px 0; display: grid; grid-template-columns: minmax(max-content, 1fr); }
 .vs-ch-line { display: flex; }
 .vs-ch-num { width: 44px; flex: none; text-align: right; padding-right: 8px; color: var(--vs-muted); user-select: none; }
 .vs-ch-num + .vs-ch-num { padding-right: 10px; }
@@ -46,12 +45,13 @@ const CSS = `
 .vs-ch-flag { font-family: var(--vs-font); font-size: 13px; color: var(--vs-muted); padding: 6px 14px; }
 .vs-ch-card { margin: 6px 16px 10px 106px; max-width: 640px; padding: 10px 14px; background: var(--vs-bg); border: 1px solid var(--vs-rule-strong); border-radius: var(--vs-r); font-family: var(--vs-font); font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; white-space: normal; }
 .vs-ch-card.vs-focus { outline-offset: 2px; }
+.vs-ch-code > .vs-ch-card, .vs-ch-code > .vs-ch-flag { contain: inline-size; }
 .vs-ch-card-label { font-family: var(--vs-mono); font-size: 11px; font-weight: 600; color: var(--vs-accent-ink); }
 .vs-ch-test-wrap { background: var(--vs-code-bg); padding: 0 0 12px; }
 .vs-ch-test { margin-top: 0; gap: 8px; }
 .vs-ch-test-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .vs-ch-test-head .vs-ch-card-label { color: var(--vs-add); flex: 1; }
-.vs-ch-test-code { background: var(--vs-code-bg); border: 1px solid var(--vs-rule); border-radius: var(--vs-r); font-family: var(--vs-mono); font-size: 12px; line-height: 1.6; overflow-x: auto; padding: 6px 0; }
+.vs-ch-test-code { background: var(--vs-code-bg); border: 1px solid var(--vs-rule); border-radius: var(--vs-r); font-family: var(--vs-mono); font-size: 12px; line-height: 1.6; overflow-x: auto; padding: 6px 0; display: grid; grid-template-columns: minmax(max-content, 1fr); }
 .vs-ch-test-code .vs-ch-num { width: 40px; padding-right: 12px; }
 @media (max-width: 720px) {
   .vs-ch-head { grid-template-columns: auto auto minmax(0, 1fr); padding: 10px 12px; }
@@ -61,7 +61,7 @@ const CSS = `
   .vs-ch-desc { grid-column: 1 / -1; grid-row: 3; }
   .vs-ch-num { width: 34px; padding-right: 6px; }
   .vs-ch-card { margin-left: 12px; margin-right: 12px; }
-  .vs-ch-row > .vs-ch-card { position: sticky; left: 12px; max-width: calc(100vw - 80px); }
+  .vs-ch-row > .vs-ch-card, .vs-ch-code > .vs-ch-card { position: sticky; left: 12px; max-width: calc(100vw - 80px); }
 }
 `;
 
