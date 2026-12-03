@@ -193,8 +193,10 @@ minutes. Both are validation errors.
 ## Source and build
 
 The engine's source is in `src/` (ES modules, `node:` builtins only). `npm run build` runs
-`scripts/bundle.mjs` and writes `bin/verstat.mjs`. Never edit `bin/` by hand: `npm test` fails when
-the committed bin is not the bundle of `src/`. The bundler is deliberately small, so the source has
+`scripts/bundle.mjs` and writes `bin/verstat.mjs`, then each skill's own copy in `skills/<name>/`
+(`bin/verstat.mjs`, `client/`, `components/`, `locales/`, `vendor/`, `VERSION`; see design.md §10).
+Never edit them by hand: `npm test` fails when the committed bin is not the bundle of `src/` or a
+skill copy differs from its sources. The bundler is deliberately small, so the source has
 to follow a few rules:
 
 - import only relative modules and `node:` builtins, each import on one line;

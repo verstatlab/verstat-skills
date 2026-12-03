@@ -310,9 +310,9 @@ engine.
 Bun.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs" validate page.json
-node "${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs" build page.json -o page.html
-node "${CLAUDE_PLUGIN_ROOT}/bin/verstat.mjs" schema state-machine   # prints the block schema for the agent
+node "${CLAUDE_SKILL_DIR}/bin/verstat.mjs" validate page.json
+node "${CLAUDE_SKILL_DIR}/bin/verstat.mjs" build page.json -o page.html
+node "${CLAUDE_SKILL_DIR}/bin/verstat.mjs" schema state-machine   # prints the block schema for the agent
 ```
 
 How a page is built:
@@ -415,6 +415,7 @@ The page footer: the skill, the question, repo@sha and the line “Contains code
 .claude-plugin/marketplace.json
 skills/explain/SKILL.md
 skills/explain-pr/SKILL.md
+skills/<name>/{bin,client,components,locales,vendor,VERSION}   generated: the skill's own copy
 components/<type>/{schema.json,render.js,meta.json}
 client/                  shell.html, route, anchors, glossary, themes — shared by every page
 locales/                 the page UI strings: en.json and one file per language
@@ -424,10 +425,25 @@ bin/verstat.mjs          the built engine
 docs/                    the spec, the engine and client docs
 ```
 
-Skills reach the shared files through `${CLAUDE_PLUGIN_ROOT}`. Claude Code substitutes it in the
-SKILL.md text and in `allowed-tools`, so the engine call can be allowed without a permission prompt.
-Paths like `../../components` do not work: an installed plugin is copied into a cache.
+There are two install roads: the Claude Code plugin, and `npx skills add` for any agent. The skills
+CLI copies only a skill's own folder (a link pointing outside it is not copied), so the engine and
+every file it reads must sit inside each skill folder. `npm run build` puts them there: next to the
+hand-written `SKILL.md` it writes `bin/verstat.mjs`, a copy of `client/`, `components/`, `locales/`
+and `vendor/`, and `VERSION` (the plugin version; the engine reads it when there is no
+`.claude-plugin/plugin.json`). The engine finds its files from its own location, so a skill folder
+laid out like the repository root needs nothing else. The copies are committed and marked
+`linguist-generated`; `npm test` fails when they differ from the sources, the same way it does for
+`bin/verstat.mjs`. Day to day the build is local and CI only checks it; the release job reruns
+it through `npm run version-packages`, so `VERSION` follows the new plugin version.
 
-`npx skills add` (other agents, no plugin) copies only the skill folders, so the shared files do not
-get there. If that road is ever needed — a build that puts a copy of the engine and the components
-into each skill. Until then we do not do it.
+Both roads use the same folders. A skill names the engine `${CLAUDE_SKILL_DIR}/bin/verstat.mjs`:
+Claude Code substitutes the skill's folder (for a plugin skill, its folder inside the plugin) in the
+SKILL.md text and in `allowed-tools`, so the engine call is allowed without a permission prompt in
+both roads. Another agent leaves the variable as written; the SKILL.md tells it to use its own
+folder. Paths like `../../components` do not work: an installed plugin is copied into a cache, and a
+skills CLI install has no repository around it.
+
+Why not a separate generated tree (say `dist/skills/`) with the plugin's `skills/` left as it was:
+the skills CLI searches `skills/` first and keeps the first skill of a name, so it would install the
+plugin-only folders. The cost of the chosen shape: about 1.3 MB of generated files per skill in the
+repository, and the plugin install carries them next to the root sources.

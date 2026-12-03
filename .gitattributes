@@ -1,3 +1,10 @@
 * text=auto eol=lf
 vendor/** -text
 examples/*.html -text
+skills/*/vendor/** -text
+skills/*/bin/** linguist-generated
+skills/*/client/** linguist-generated
+skills/*/components/** linguist-generated
+skills/*/locales/** linguist-generated
+skills/*/vendor/** linguist-generated
+skills/*/VERSION linguist-generated

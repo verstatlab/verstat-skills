@@ -39,8 +39,8 @@ claude plugin validate .
 npm test
 ```
 
-- After a change to `src/`, run `npm run build` and commit the rebuilt `bin/verstat.mjs`.
-- After a change to `src/`, `client/`, `components/`, `locales/` or `vendor/`, run
+- After a change to `src/`, `client/`, `components/`, `locales/` or `vendor/`, run `npm run build`
+  and commit the rebuilt `bin/verstat.mjs` and the refreshed copies in `skills/<name>/`, then run
   `npm run examples` and commit the rebuilt pages: the Pages site publishes them as committed.
 
 ## Changesets
@@ -70,7 +70,8 @@ Changes collect on `dev` and reach users in releases. Installed copies update on
 
 1. Run the Release workflow on `dev`: `gh workflow run release.yml --ref dev`. It runs
    `npm run version-packages` (`changeset version`, then the version is copied into `plugin.json`
-   and the marketplace entry), commits `Release X.Y.Z` to `dev` and opens the pull request
+   and the marketplace entry, then `scripts/bundle.mjs` refreshes `bin/verstat.mjs` and the skill
+   copies, so `skills/<name>/VERSION` carries the new version), commits `Release X.Y.Z` to `dev` and opens the pull request
    `dev → main` titled `Release X.Y.Z` with the changelog section as its description, followed by a `Closes #N`
    line for every issue the section names. Each changelog entry starts with links to the pull
    request and the commit that added its changeset, looked up on GitHub with the workflow's token;
