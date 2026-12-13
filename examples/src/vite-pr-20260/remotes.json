@@ -1,0 +1,4 @@
+{
+  "vite": "https://github.com/vitejs/vite.git",
+  "vite@base": "https://github.com/vitejs/vite.git"
+}

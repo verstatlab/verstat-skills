@@ -35,7 +35,8 @@ Pages built by the skills, published at https://verstatlab.github.io/verstat-ski
 - **showcase** — every block type on one page, on a small made-up service.
 
 The pages are in `examples/`; what they were built from is in `examples/src/<name>/`: the
-`page.json` (with the question and the pinned commits) and, for the showcase, its code as
+`page.json` (with the question and the pinned commits), the clone URL of each repo in
+`remotes.json` for the examples built from public repos, and, for the showcase, its code as
 `patches/`. `npm run examples` rebuilds them (see **Local development**).
 
 ## Requirements
@@ -137,7 +138,7 @@ src/                              engine source
 bin/verstat.mjs                   the built engine
 docs/                             design and reference
 examples/                         the example pages and their index, published to GitHub Pages
-examples/src/<name>/              what each example is built from: page.json, patches/ (showcase)
+examples/src/<name>/              what each example is built from: page.json, remotes.json (cloned repos), patches/ (showcase)
 scripts/examples.mjs              rebuilds the examples (npm run examples)
 scripts/stage-site.mjs            stages the Pages site: the examples and the pull request pages
 scripts/sync-plugin-version.mjs   copies the package version into plugin.json and marketplace.json
