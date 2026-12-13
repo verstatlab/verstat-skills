@@ -52,48 +52,24 @@ describe('build', () => {
     assert.ok(!html.includes(repo.dir));
   });
 
-  test('removes credentials from a remote in the built page', () => {
+  test('drops an old remote from the built page', () => {
     const components = loadComponents([FIXTURE_COMPONENTS, join(ROOT, 'components')]);
     const page = notePage(repo);
     const result = validatePage(page, { components, pageDir: repo.dir, repoDirs: {} });
     assert.deepEqual(result.errors, []);
-    page.repos.target.remote = 'https://user:secret@host/r.git';
+    page.repos.target.remote = 'https://user:secret@host/r.git?access_token=secret';
     const html = buildPage(page, result, { root: ROOT, components });
-    assert.equal(embedded(html).repos.target.remote, 'https://host/r.git');
+    assert.deepEqual(embedded(html).repos.target, { sha: repo.sha });
     assert.ok(!html.includes('secret'));
-    assert.ok(!html.includes('user:'));
-  });
 
-  test('removes a query string and fragment from a remote in the built page', () => {
-    const components = loadComponents([FIXTURE_COMPONENTS, join(ROOT, 'components')]);
-    const page = notePage(repo);
-    const result = validatePage(page, { components, pageDir: repo.dir, repoDirs: {} });
-    assert.deepEqual(result.errors, []);
-    page.repos.target.remote = 'https://host/r.git?access_token=secret#hash-7f3a';
-    const html = buildPage(page, result, { root: ROOT, components });
-    assert.equal(embedded(html).repos.target.remote, 'https://host/r.git');
-    assert.ok(!html.includes('secret'));
-    assert.ok(!html.includes('hash-7f3a'));
-  });
-
-  test('refuses to build a page whose remote carries credentials or a query string', () => {
-    for (const remote of ['https://user:secret@host/r.git', 'https://host/r.git?access_token=secret']) {
-      const page = notePage(repo);
-      page.repos.target.remote = remote;
-      const r = build(page);
-      assert.equal(r.code, 1, remote);
-      assert.match(r.stderr, /error: \$\.repos\.target\.remote: /);
-      assert.equal(r.html, null);
-    }
-  });
-
-  test('embeds a remote without credentials unchanged', () => {
-    for (const remote of ['https://github.com/org/r.git', 'git@github.com:org/r.git', 'ssh://git@github.com/org/r.git']) {
-      const page = notePage(repo);
-      page.repos.target.remote = remote;
-      const r = build(page);
+    for (const remote of ['https://user:secret@host/r.git?access_token=secret', 'git@github.com:org/r.git', 42]) {
+      const withRemote = notePage(repo);
+      withRemote.repos.target.remote = remote;
+      const r = build(withRemote);
       assert.equal(r.code, 0, r.stderr);
-      assert.equal(embedded(r.html).repos.target.remote, remote);
+      assert.deepEqual(embedded(r.html).repos.target, { sha: repo.sha });
+      assert.ok(!r.html.includes('secret'));
+      assert.ok(!r.html.includes('git@github.com'));
     }
   });
 

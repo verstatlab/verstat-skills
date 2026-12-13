@@ -101,10 +101,15 @@ function checkout(cache, store, name, sha) {
 function build(name, cache) {
   const pageFile = join(sources, name, 'page.json');
   const page = JSON.parse(readFileSync(pageFile, 'utf8'));
+  const remotesFile = join(sources, name, 'remotes.json');
+  const remotes = existsSync(remotesFile) ? JSON.parse(readFileSync(remotesFile, 'utf8')) : {};
   const repoArgs = [];
   const byRemote = new Map();
-  for (const [repo, { remote, sha }] of Object.entries(page.repos)) {
-    const key = remote ?? '';
+  for (const [repo, { sha }] of Object.entries(page.repos)) {
+    const key = remotes[repo] ?? '';
+    if (!key && !existsSync(join(sources, name, 'patches'))) {
+      throw new Error(`${name}: ${repo} has no clone URL in remotes.json and the example has no patches/`);
+    }
     if (!byRemote.has(key)) byRemote.set(key, []);
     byRemote.get(key).push({ repo, sha });
   }

@@ -4,11 +4,9 @@
   "question": "What does Vite PR #20260 change and how to review it?",
   "repos": {
     "vite": {
-      "remote": "https://github.com/vitejs/vite.git",
       "sha": "2c32c8669c9088e66f36ddee93a51510cddd4706"
     },
     "vite@base": {
-      "remote": "https://github.com/vitejs/vite.git",
       "sha": "f5cc4c0ded337670b439e51bc95f173e2b5cf9ad"
     }
   },
