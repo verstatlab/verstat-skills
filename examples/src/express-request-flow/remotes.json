@@ -1,0 +1,5 @@
+{
+  "express": "https://github.com/expressjs/express.git",
+  "router": "https://github.com/pillarjs/router.git",
+  "finalhandler": "https://github.com/pillarjs/finalhandler.git"
+}

@@ -220,8 +220,8 @@ gives a page:
   "question": "How does order payment work?",
   "lang": "en",
   "repos": {
-    "orders": { "remote": "git@…/orders.git", "sha": "3f9a1c2" },
-    "payments": { "remote": "git@…/payments.git", "sha": "8b04d1e" }
+    "orders": { "sha": "3f9a1c2" },
+    "payments": { "sha": "8b04d1e" }
   },
   "glossary": [
     { "term": "capture", "definition": "…", "anchor": { "repo": "payments", "path": "…", "find": "…" } }

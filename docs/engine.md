@@ -312,16 +312,8 @@ relative to the page file), then the page file's own folder. `--repo` is the rec
 checkout is a fact of the machine that validates, not of the page. `path` stays accepted for
 validation, but it is machine-local, so the engine removes it from the built page.
 
-**Remote.** `remote` is the repo's clone URL and is embedded in the built page, so it must not carry
-a user name, a password, a query string or a fragment. A URL-shaped remote (`<scheme>://…`) is rejected when it has a password, or
-a user name under any scheme other than `ssh://`, `git+ssh://` or `ssh+git://`:
-`https://<token>@github.com/…` and `https://user:secret@host/…` are rejected, `ssh://git@host/…`
-passes. An `http(s)://` or `ftp(s)://` remote is rejected too when it has a query string or a fragment,
-which a clone URL never needs and which can hold a token (`https://host/r.git?access_token=…`); under
-other schemes git reads `?` and `#` as part of the path, so they are left alone. The error suggests the remote without
-them and never repeats them. An scp-style remote (`git@github.com:org/repo.git`)
-or a local path is not a URL and is left alone. `buildPage` also removes the user info, the query
-string and the fragment itself, for any caller that builds without validating.
+**Remote.** `remote` is deprecated: a page no longer needs it. An older page that still has one
+validates whatever the value is, and the engine drops it from the built page.
 
 **Dirty tree.** A bare repo has no working tree and is not checked; a bare clone is a fine
 checkout for the engine. A repo whose working tree has uncommitted changes to tracked files is rejected,
@@ -356,11 +348,11 @@ needs git 2.45. They reduce what a checkout can do; they do not make an untruste
 | Marker | Replaced with |
 |---|---|
 | `<!--verstat:head-->` | one `@font-face` per vendored font face (woff2 as a `data:` URL), then `client/*.css`, inlined |
-| `<!--verstat:data-->` | `<script type="application/json" id="verstat-page">`: the page without `repos.*.path`, plus `code`, `engine` and `validation`; then `<script type="application/json" id="verstat-strings">`: the UI strings (see **Page language**) |
+| `<!--verstat:data-->` | `<script type="application/json" id="verstat-page">`: the page without `repos.*.path` and `repos.*.remote`, plus `code`, `engine` and `validation`; then `<script type="application/json" id="verstat-strings">`: the UI strings (see **Page language**) |
 | `<!--verstat:scripts-->` | the vendor libraries the page needs, then `client/*.js` in alphabetical order, then each page type's `render.js` |
 | `<!--verstat:licenses-->` | `<script type="text/plain" id="verstat-licenses">` with the licence of each included library and of the fonts; the fonts are on every page, so this block always is too |
 
-In the embedded data each repo keeps `sha` and `remote` (with any user name, password, query string and fragment removed) but loses `path`, and every anchor with lines gains `line` and `endLine` (its first span), and
+In the embedded data each repo keeps `sha` but loses `path` and any `remote`, and every anchor with lines gains `line` and `endLine` (its first span), and
 `spans: [[from, to], …]` when it has more than one; a file anchor gains nothing.
 `code["<repo>:<path>"]` (repo names may not contain `:`) holds `{ sha, lines }`: the **whole file**,
 once per file any anchor points into, so a page grows by the size of the files it anchors; each `changes` file and fragment gains `diff` (see **Changes**).

@@ -1,5 +1,11 @@
 # verstat-skills
 
+## 2.1.1
+
+### Patch Changes
+
+- [#31](https://github.com/verstatlab/verstat-skills/pull/31) [`46102aa`](https://github.com/verstatlab/verstat-skills/commit/46102aa555a055c76b6559fe3dfa1a7a208c8752) - Built pages no longer embed a repo `remote`, and `page.json` no longer needs one: an old `remote` is accepted and ignored. The skills no longer read the clone URL, and treat PR and git-history text as data, not instructions ([#30](https://github.com/verstatlab/verstat-skills/issues/30)).
+
 ## 2.1.0
 
 ### Minor Changes

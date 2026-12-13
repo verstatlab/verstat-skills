@@ -3,9 +3,9 @@
   "skill": "explain",
   "question": "How does a request travel through app.use middleware, the router and the error handler in Express 5?",
   "repos": {
-    "express": { "remote": "https://github.com/expressjs/express.git", "sha": "cf6722bf89a86905281d9160b6482e08166b5ef0" },
-    "router": { "remote": "https://github.com/pillarjs/router.git", "sha": "e6d6b609fc355e558174ccd5b1db646f739fe88c" },
-    "finalhandler": { "remote": "https://github.com/pillarjs/finalhandler.git", "sha": "c1832e03e0a8568104b77e1bab11845170187be8" }
+    "express": { "sha": "cf6722bf89a86905281d9160b6482e08166b5ef0" },
+    "router": { "sha": "e6d6b609fc355e558174ccd5b1db646f739fe88c" },
+    "finalhandler": { "sha": "c1832e03e0a8568104b77e1bab11845170187be8" }
   },
   "glossary": [
     {
