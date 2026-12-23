@@ -1,5 +1,11 @@
 # verstat-skills
 
+## 2.2.0
+
+### Minor Changes
+
+- [#34](https://github.com/verstatlab/verstat-skills/pull/34) [`c1defca`](https://github.com/verstatlab/verstat-skills/commit/c1defcad16ae3e58cbb887e295ab4540dec68abc) - explain-pr: a Names block that lays out every name a PR introduces — what each thing does, its scope, the old name on a rename, whether it is public, its neighbours, and a flag with a better name for one worth a second look ([#33](https://github.com/verstatlab/verstat-skills/issues/33))
+
 ## 2.1.1
 
 ### Patch Changes
