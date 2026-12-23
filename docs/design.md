@@ -169,6 +169,7 @@ should look at”).
 | **Moved code** | What was moved without changes, so it is not read twice | auto |
 | **Noise** | Imports, wiring, formatting — folded | auto |
 | **Changes by layer** (`changes`) | The PR code without noise, tests and documentation, split by the agent into layers in reading order; each layer is a block of its own and a route step. In a layer — file tabs, in a file — fragments with a kind “read / skim / skip”, a title, a description, a function, a commit, the agent's notes on lines and the fragment's test. The engine takes the fragment lines from git | mix |
+| **Names** (`naming`) | Every name the PR brings in — services, files, types, functions, fields, variables and names outside the code (routes, env vars, events, config keys) — grouped by kind and laid side by side: what each thing really does, its scope, the old name on a rename, whether it is public, its neighbours, and a flag with the reason and a better name for one worth a second look; views “all / second look / public” and a word filter | agent |
 | **Documentation** (`doc-changes`) | Changed `.md` files as formatted Markdown with the `+` / `−` changes marked and a “formatted / raw diff” switch, one choice for the whole page; the raw diff comes from git, not rebuilt from the parsed blocks | mix |
 | **What the reviewer should look at** (`reviewer-focus`) | The end of `explain-pr`: a numbered list of the places to look at first | agent |
 
@@ -176,8 +177,8 @@ Notes on lines are part of `changes`; there is no separate block for them. There
 block for test changes either: that is the diff mode of “Test coverage”.
 
 The order of an `explain-pr` page: 01 gist · 02 claimed vs done · 03 commits · 04 states before /
-after · 05 rules · 06 documentation · 07–09 changes by layer · 10 test coverage · 11 moved code and
-noise · 12 what to look at. The agent sets the order in `page.json`.
+after · 05 rules · 06 documentation · 07–09 changes by layer · 10 names · 11 test coverage · 12 moved
+code and noise · 13 what to look at. The agent sets the order in `page.json`.
 
 The other blocks show “before / after” in diff mode by highlighting: the changed transitions of a
 state machine, the cells of a decision table, the steps of a sequence.

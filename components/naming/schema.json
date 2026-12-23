@@ -1,0 +1,59 @@
+{
+  "title": "naming",
+  "description": "explain-pr: every name the PR brings in, pulled out of the code and laid side by side, so a bad one stands out before it is merged. List each new or renamed service, file, type, function, field, variable and each name that lives outside the code (route, env var, event, config key, table); skip loop counters, names that only moved and test titles. Write what each thing really does, so the reader can hold the name against it. Flag a name only when you can say what is wrong with it; no flag does not mean the name is good, only that you have nothing to say. Not rendered when `names` is empty.",
+  "type": "object",
+  "required": ["id", "type", "names"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "type": { "const": "naming" },
+    "title": { "type": "string", "description": "Heading of the block (h2)." },
+    "subtitle": { "type": "string", "description": "One line under the heading." },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "does", "anchor"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "Part id, unique in the block; a route step can focus it." },
+          "name": { "type": "string", "minLength": 1, "description": "The name exactly as written in the code (`createNodeImportMeta`, `payment-retry.service.ts`, `PAYMENT_RETRY_LIMIT`, `/orders/:id/refund`); the anchored line must contain it." },
+          "kind": {
+            "enum": ["service", "external", "file", "type", "function", "field", "variable"],
+            "description": "`service`: a service, package or module. `external`: a name that lives outside the code and is the hardest to rename later — a route, env var, event, queue, config key, table or column, CLI flag. `file`: a file or folder. `type`: a class, interface, type or enum. `function`: a function or method. `field`: a property, option or parameter of a shape others use. `variable`: a variable or constant."
+          },
+          "scope": { "type": "string", "minLength": 1, "description": "What the name sits in, shown muted before it (`ModuleRunnerOptions`, `OrderService`); leave out for a top-level name." },
+          "was": { "type": "string", "minLength": 1, "description": "The old name, when the PR renames rather than adds." },
+          "public": { "type": "boolean", "description": "`true` when the name is visible outside its package or service (exported API, an option users set): renaming it after the merge is a breaking change." },
+          "does": { "type": "string", "minLength": 1, "description": "What the thing really is or does, in one sentence, from its code and not from its name." },
+          "beside": {
+            "type": "array",
+            "description": "Names that already stand next to this one (members of the same class, files of the same folder, sibling options), as written, at most six: the pattern the new name joins or breaks.",
+            "maxItems": 6,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "flag": {
+            "type": "object",
+            "description": "Give it only for a name worth a second look.",
+            "required": ["kind", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": ["vague", "misleading", "inconsistent", "synonym", "abbreviation", "long"],
+                "description": "`vague`: says nothing (`data`, `info`, `manager`, `helper`, `handle`, `process`). `misleading`: says one thing, the code does another. `inconsistent`: breaks the pattern of the names in `beside`. `synonym`: a second word for something the code already names. `abbreviation`: shortened until it has to be guessed. `long`: retells the implementation."
+              },
+              "why": { "type": "string", "minLength": 1, "description": "What is wrong, in one sentence, with the evidence (what the code does, which neighbour it differs from)." },
+              "suggest": { "type": "string", "minLength": 1, "description": "A better name, as it would be written." }
+            }
+          },
+          "anchor": {
+            "$ref": "verstat:page#/$defs/anchor",
+            "x-anchor-contains": "name",
+            "description": "The line that declares the name (for a file: the file; for a folder: any file inside it). A line without the name demotes the entry to inferred."
+          },
+          "source": { "$ref": "verstat:page#/$defs/source" }
+        }
+      }
+    }
+  }
+}

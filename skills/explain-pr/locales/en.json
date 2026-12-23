@@ -225,6 +225,46 @@
     "other": "{n} lines"
   },
   "moved-code.moved": "MOVED",
+  "naming.beside": "beside",
+  "naming.flag.abbreviation": "abbreviation",
+  "naming.flag.inconsistent": "inconsistent",
+  "naming.flag.long": "too long",
+  "naming.flag.misleading": "misleading",
+  "naming.flag.synonym": "second word",
+  "naming.flag.vague": "vague",
+  "naming.generic": "a word that fits anything",
+  "naming.kind.external": "Names outside the code",
+  "naming.kind.field": "Fields and options",
+  "naming.kind.file": "Files",
+  "naming.kind.function": "Functions and methods",
+  "naming.kind.service": "Services and modules",
+  "naming.kind.type": "Types",
+  "naming.kind.variable": "Variables and constants",
+  "naming.label": "Names",
+  "naming.names": {
+    "one": "{n} name",
+    "other": "{n} names"
+  },
+  "naming.noFlags": "none flagged",
+  "naming.none": "Nothing here.",
+  "naming.public": "public",
+  "naming.publicCount": {
+    "one": "{n} public",
+    "other": "{n} public"
+  },
+  "naming.secondLook": {
+    "one": "{n} worth a second look",
+    "other": "{n} worth a second look"
+  },
+  "naming.suggest": "better",
+  "naming.view.all": "all",
+  "naming.view.flagged": "second look",
+  "naming.view.public": "public",
+  "naming.vocabulary": "words",
+  "naming.words": {
+    "one": "{n} word",
+    "other": "{n} words"
+  },
   "noise.label": "Noise",
   "noise.lines": {
     "one": "{n} line",
