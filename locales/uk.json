@@ -249,6 +249,54 @@
     "other": "{n} рядків"
   },
   "moved-code.moved": "ПЕРЕНЕСЕНО",
+  "naming.beside": "поруч",
+  "naming.flag.abbreviation": "скорочення",
+  "naming.flag.inconsistent": "не як сусіди",
+  "naming.flag.long": "задовга",
+  "naming.flag.misleading": "вводить в оману",
+  "naming.flag.synonym": "друге слово",
+  "naming.flag.vague": "розмита",
+  "naming.generic": "слово, що пасує до будь-чого",
+  "naming.kind.external": "Назви поза кодом",
+  "naming.kind.field": "Поля й опції",
+  "naming.kind.file": "Файли",
+  "naming.kind.function": "Функції й методи",
+  "naming.kind.service": "Сервіси й модулі",
+  "naming.kind.type": "Типи",
+  "naming.kind.variable": "Змінні й константи",
+  "naming.label": "Назви",
+  "naming.names": {
+    "one": "{n} назва",
+    "few": "{n} назви",
+    "many": "{n} назв",
+    "other": "{n} назви"
+  },
+  "naming.noFlags": "зауважень немає",
+  "naming.none": "Тут нічого.",
+  "naming.public": "публічна",
+  "naming.publicCount": {
+    "one": "{n} публічна",
+    "few": "{n} публічні",
+    "many": "{n} публічних",
+    "other": "{n} публічної"
+  },
+  "naming.secondLook": {
+    "one": "{n} варто глянути ще раз",
+    "few": "{n} варто глянути ще раз",
+    "many": "{n} варто глянути ще раз",
+    "other": "{n} варто глянути ще раз"
+  },
+  "naming.suggest": "краще",
+  "naming.view.all": "усі",
+  "naming.view.flagged": "глянути ще раз",
+  "naming.view.public": "публічні",
+  "naming.vocabulary": "слова",
+  "naming.words": {
+    "one": "{n} слово",
+    "few": "{n} слова",
+    "many": "{n} слів",
+    "other": "{n} слова"
+  },
   "noise.label": "Шум",
   "noise.lines": {
     "one": "{n} рядок",

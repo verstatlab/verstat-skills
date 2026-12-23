@@ -668,6 +668,247 @@
       ]
     },
     {
+      "id": "names",
+      "type": "naming",
+      "title": "What the PR calls things",
+      "subtitle": "Every name the change brings in. Three of them stay public after the merge.",
+      "names": [
+        {
+          "id": "n-opt",
+          "name": "createImportMeta",
+          "kind": "field",
+          "scope": "ModuleRunnerOptions",
+          "public": true,
+          "does": "The runner option: a factory that builds the import.meta object of every module the runner evaluates.",
+          "beside": [
+            "transport",
+            "sourcemapInterceptor",
+            "hmr",
+            "evaluatedModules"
+          ],
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/types.ts",
+            "find": "createImportMeta?: ("
+          }
+        },
+        {
+          "id": "n-default",
+          "name": "createDefaultImportMeta",
+          "kind": "function",
+          "public": true,
+          "does": "Builds import.meta the way the runner did before: filename, dirname, url, an env proxy, and a resolve() that throws.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/createImportMeta.ts",
+            "find": "export function createDefaultImportMeta("
+          }
+        },
+        {
+          "id": "n-node",
+          "name": "createNodeImportMeta",
+          "kind": "function",
+          "public": true,
+          "does": "The same object with a resolve() that works, backed by Node's own resolver. Async: the first call registers the hook.",
+          "beside": [
+            "createDefaultImportMeta"
+          ],
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/createImportMeta.ts",
+            "find": "export async function createNodeImportMeta("
+          }
+        },
+        {
+          "id": "n-create-resolver",
+          "name": "createImportMetaResolver",
+          "kind": "function",
+          "does": "Registers a Node customization hook and returns a (specifier, importer) resolver, or undefined where node:module has no register().",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "export async function createImportMetaResolver()"
+          }
+        },
+        {
+          "id": "n-render",
+          "name": "renderImportMeta",
+          "kind": "function",
+          "does": "Playground page that prints import.meta.url and import.meta.resolve('./app.js') for the e2e test.",
+          "beside": [
+            "renderRoot",
+            "renderCircularDep",
+            "renderCircularImport"
+          ],
+          "anchor": {
+            "repo": "vite",
+            "path": "playground/ssr/src/app.js",
+            "find": "async function renderImportMeta(rootDir)"
+          }
+        },
+        {
+          "id": "n-type",
+          "name": "ImportMetaResolver",
+          "kind": "type",
+          "does": "The signature (specifier, importer) => string that the Node resolver is returned as.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "export type ImportMetaResolver"
+          }
+        },
+        {
+          "id": "n-file-create",
+          "name": "createImportMeta.ts",
+          "kind": "file",
+          "does": "Holds both factories, default and Node, plus the env proxy that moved out of runner.ts.",
+          "beside": [
+            "runner.ts",
+            "esmEvaluator.ts",
+            "evaluatedModules.ts",
+            "hmrHandler.ts",
+            "importMetaResolver.ts"
+          ],
+          "flag": {
+            "kind": "inconsistent",
+            "why": "Every other file in module-runner/ is named for a thing; this one is named for an action, and neither of its two exports is called createImportMeta.",
+            "suggest": "importMeta.ts"
+          },
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/createImportMeta.ts"
+          }
+        },
+        {
+          "id": "n-file-resolver",
+          "name": "importMetaResolver.ts",
+          "kind": "file",
+          "does": "The Node-only part: the hook source and the function that registers it.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts"
+          }
+        },
+        {
+          "id": "n-ns",
+          "name": "vite-module-runner:import-meta-resolve/v1/",
+          "kind": "external",
+          "does": "Specifier prefix the registered hook recognises; it is seen by every other Node loader hook in the process.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "const customizationHookNamespace"
+          }
+        },
+        {
+          "id": "n-route",
+          "name": "/import-meta",
+          "kind": "external",
+          "does": "Route of the SSR playground the new e2e test opens.",
+          "beside": [
+            "/circular-dep",
+            "/circular-import",
+            "/forked-deadlock-static-imports"
+          ],
+          "anchor": {
+            "repo": "vite",
+            "path": "playground/ssr/src/app.js",
+            "find": "'/import-meta': renderImportMeta"
+          }
+        },
+        {
+          "id": "n-hook-ns",
+          "name": "customizationHookNamespace",
+          "kind": "variable",
+          "does": "The prefix string above.",
+          "beside": [
+            "customizationHooksModule"
+          ],
+          "flag": {
+            "kind": "inconsistent",
+            "why": "Hook here, Hooks on the next line, for the same single resolve hook.",
+            "suggest": "customizationHooksNamespace"
+          },
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "const customizationHookNamespace"
+          }
+        },
+        {
+          "id": "n-hooks-module",
+          "name": "customizationHooksModule",
+          "kind": "variable",
+          "does": "Source text of the ES module that exports the resolve hook.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "const customizationHooksModule"
+          }
+        },
+        {
+          "id": "n-hook-content",
+          "name": "hookModuleContent",
+          "kind": "variable",
+          "does": "A data:text/javascript URL built from that source and passed to module.register().",
+          "flag": {
+            "kind": "misleading",
+            "why": "It holds a URL, not content: the content is customizationHooksModule, one line above.",
+            "suggest": "hookModuleUrl"
+          },
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "const hookModuleContent"
+          }
+        },
+        {
+          "id": "n-cache",
+          "name": "importMetaResolverCache",
+          "kind": "variable",
+          "does": "Module-level promise of the resolver, so the hook is registered once per process.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/createImportMeta.ts",
+            "find": "let importMetaResolverCache"
+          }
+        },
+        {
+          "id": "n-data",
+          "name": "data",
+          "kind": "variable",
+          "scope": "resolve",
+          "does": "Inside the hook: the JSON pair [specifier, importer] cut off after the prefix.",
+          "beside": [
+            "parsedSpecifier",
+            "parsedImporter"
+          ],
+          "flag": {
+            "kind": "vague",
+            "why": "The two names next to it say what they hold; this one could hold anything.",
+            "suggest": "encodedPair"
+          },
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/importMetaResolver.ts",
+            "find": "const data = specifier.slice("
+          }
+        },
+        {
+          "id": "n-default-meta",
+          "name": "defaultMeta",
+          "kind": "variable",
+          "scope": "createNodeImportMeta",
+          "does": "Result of createDefaultImportMeta, spread into the Node object with resolve() replaced.",
+          "anchor": {
+            "repo": "vite",
+            "path": "packages/vite/src/module-runner/createImportMeta.ts",
+            "find": "const defaultMeta = createDefaultImportMeta(modulePath)"
+          }
+        }
+      ]
+    },
+    {
       "id": "tests",
       "type": "test-coverage",
       "title": "Test coverage",
@@ -906,6 +1147,14 @@
       "block": "layer-wiring",
       "minutes": 0.5,
       "why": "Where Vite opts in.",
+      "modes": [
+        "full"
+      ]
+    },
+    {
+      "block": "names",
+      "minutes": 1,
+      "why": "Scan the new names before they are merged.",
       "modes": [
         "full"
       ]
