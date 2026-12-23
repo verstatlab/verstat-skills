@@ -110,8 +110,9 @@ lines on its own.
 
 In route order — put them into `blocks` in this order too, since the page numbers its blocks 01, 02,
 … as they come (a typical PR: 01 brief · 02 claimed vs done · 03 commits · 04 states before /
-after · 05 rules · 06 documentation · 07–09 three layers · 10 test coverage · 11–12 moved and
-noise · 13 open questions · 14 what to look at; `risks`, when present, just before the last):
+after · 05 rules · 06 documentation · 07–09 three layers · 10 names · 11 test coverage · 12–13
+moved and noise · 14 open questions · 15 what to look at; `risks`, when present, just before the
+last):
 
 1. `brief` — the change in 1–2 sentences, with `pr` (`title`, `head`, `base`, `additions`,
    `deletions`, `files`, `commits`) and `numbers` (e.g. real changed lines vs moved vs noise). No
@@ -156,12 +157,32 @@ noise · 13 open questions · 14 what to look at; `risks`, when present, just be
    The validator fails on a changed file on no layer (and not in `doc-changes` or the tests), a
    file in two layers, a changed line in no fragment or in two, a note off its fragment's lines,
    a test without an anchor.
-7. `test-coverage` with `mode: "diff"` — no `behaviors`: the page lists the `read` and `skim`
+7. `naming` — when the PR adds or renames names: every new or renamed service, file, type,
+   function, field, variable, and every name that lives outside the code (a route, env var, event,
+   queue, config key, table or column, CLI flag — the hardest to rename later). Skip loop counters,
+   names that only moved and test titles. Per entry:
+   - `name` exactly as written, `kind`, `scope` (the class or module it sits in; none for a
+     top-level name), `was` for a rename;
+   - `does`: what the thing really does, in one sentence, from its code — not from its name, so the
+     reader can hold the name against it;
+   - `public: true` when the name is visible outside its package or service (exported API, an
+     option users set) — renaming it after the merge breaks callers;
+   - `beside`: up to six names already next to it (members of the same class, files of the same
+     folder, sibling options) — the pattern the new name joins or breaks;
+   - `flag` (`kind`, `why`, `suggest`) only when you can say what is wrong, with the evidence in
+     `why` (what the code does, which neighbour it differs from); no flag means you have nothing
+     to say, not that the name is good;
+   - `anchor` on the line that declares the name (a file: the file itself; a folder: any file
+     inside it); a line without the name demotes the entry to inferred. A `file` entry anchored to
+     its own path is still reported `inferred: … anchored as a whole file` — expected: the block
+     shows it as confirmed; do not add a `find` to it.
+   Leave the block out when the PR brings in no names.
+8. `test-coverage` with `mode: "diff"` — no `behaviors`: the page lists the `read` and `skim`
    fragments with their tests, or “not covered”. `files` lists the test files the PR changes
    (`{ path }`).
-8. `moved-code`, `noise` — collapsed accordions; they let the reviewer skip what is not a change.
-9. `open-questions` — what the change leaves unclear (also `openQuestions` on the page).
-10. `reviewer-focus` — last: what to look at, most important first, each with an anchor.
+9. `moved-code`, `noise` — collapsed accordions; they let the reviewer skip what is not a change.
+10. `open-questions` — what the change leaves unclear (also `openQuestions` on the page).
+11. `reviewer-focus` — last: what to look at, most important first, each with an anchor.
 
 A `risks` block, when the change carries risks worth a list of their own, goes before
 `reviewer-focus`; each risk needs a `severity` (`high`, `medium`, `low`).
